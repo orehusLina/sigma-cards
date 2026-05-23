@@ -1,0 +1,7 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+loadingQueue \PYGZhy{}\PYGZgt{} showingQuestion \PYGZhy{}\PYGZgt{} showingAnswer \PYGZhy{}\PYGZgt{} submittingReview \PYGZhy{}\PYGZgt{} nextCard
+
+loadingQueue \PYGZhy{}\PYGZgt{} submitError \PYGZhy{}\PYGZgt{} retry
+
+loadingQueue \PYGZhy{}\PYGZgt{} conflict \PYGZhy{}\PYGZgt{} reloadQueue
+\end{Verbatim}

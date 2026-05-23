@@ -1,0 +1,54 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{import}\PYG{+w}{ }\PYG{n+nx}{http}\PYG{+w}{ }\PYG{k+kr}{from}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}k6/http\PYGZsq{}}\PYG{p}{;}
+\PYG{k}{import}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{check}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{sleep}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}\PYG{+w}{ }\PYG{k+kr}{from}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}k6\PYGZsq{}}\PYG{p}{;}
+\PYG{k}{import}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{Rate}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{Trend}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}\PYG{+w}{ }\PYG{k+kr}{from}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}k6/metrics\PYGZsq{}}\PYG{p}{;}
+
+\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{errorRate}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{o+ow}{new}\PYG{+w}{ }\PYG{n+nx}{Rate}\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}errors\PYGZsq{}}\PYG{p}{);}
+\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{studyLatency}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{o+ow}{new}\PYG{+w}{ }\PYG{n+nx}{Trend}\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}study\PYGZus{}latency\PYGZsq{}}\PYG{p}{);}
+
+\PYG{k}{export}\PYG{+w}{ }\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{options}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{n+nx}{stages}\PYG{o}{:}\PYG{+w}{ }\PYG{p}{[}
+\PYG{+w}{    }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{duration}\PYG{o}{:}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}1m\PYGZsq{}}\PYG{p}{,}\PYG{+w}{  }\PYG{n+nx}{target}\PYG{o}{:}\PYG{+w}{ }\PYG{l+m+mf}{50}\PYG{+w}{  }\PYG{p}{\PYGZcb{},}\PYG{+w}{  }\PYG{c+c1}{// разогрев}
+\PYG{+w}{    }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{duration}\PYG{o}{:}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}3m\PYGZsq{}}\PYG{p}{,}\PYG{+w}{  }\PYG{n+nx}{target}\PYG{o}{:}\PYG{+w}{ }\PYG{l+m+mf}{200}\PYG{+w}{ }\PYG{p}{\PYGZcb{},}\PYG{+w}{  }\PYG{c+c1}{// основная нагрузка}
+\PYG{+w}{    }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{duration}\PYG{o}{:}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}1m\PYGZsq{}}\PYG{p}{,}\PYG{+w}{  }\PYG{n+nx}{target}\PYG{o}{:}\PYG{+w}{ }\PYG{l+m+mf}{500}\PYG{+w}{ }\PYG{p}{\PYGZcb{},}\PYG{+w}{  }\PYG{c+c1}{// пиковая нагрузка}
+\PYG{+w}{    }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{duration}\PYG{o}{:}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}1m\PYGZsq{}}\PYG{p}{,}\PYG{+w}{  }\PYG{n+nx}{target}\PYG{o}{:}\PYG{+w}{ }\PYG{l+m+mf}{0}\PYG{+w}{   }\PYG{p}{\PYGZcb{},}\PYG{+w}{  }\PYG{c+c1}{// спад}
+\PYG{+w}{  }\PYG{p}{],}
+\PYG{+w}{  }\PYG{n+nx}{thresholds}\PYG{o}{:}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n+nx}{http\PYGZus{}req\PYGZus{}duration}\PYG{o}{:}\PYG{+w}{ }\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}p(95)\PYGZlt{}200\PYGZsq{}}\PYG{p}{],}
+\PYG{+w}{    }\PYG{n+nx}{errors}\PYG{o}{:}\PYG{+w}{            }\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}rate\PYGZlt{}0.01\PYGZsq{}}\PYG{p}{],}
+\PYG{+w}{  }\PYG{p}{\PYGZcb{},}
+\PYG{p}{\PYGZcb{};}
+
+\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{BASE}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n+nx}{\PYGZus{}\PYGZus{}ENV}\PYG{p}{.}\PYG{n+nx}{BASE\PYGZus{}URL}\PYG{+w}{ }\PYG{o}{||}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}http://localhost:8080\PYGZsq{}}\PYG{p}{;}
+
+\PYG{k}{export}\PYG{+w}{ }\PYG{k+kd}{function}\PYG{+w}{ }\PYG{n+nx}{setup}\PYG{p}{()}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{res}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n+nx}{http}\PYG{p}{.}\PYG{n+nx}{post}\PYG{p}{(}\PYG{l+s+sb}{`}\PYG{l+s+si}{\PYGZdl{}\PYGZob{}}\PYG{n+nx}{BASE}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+sb}{/api/v1/auth/login`}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nb}{JSON}\PYG{p}{.}\PYG{n+nx}{stringify}\PYG{p}{(\PYGZob{}}
+\PYG{+w}{    }\PYG{n+nx}{email}\PYG{o}{:}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}testuser@example.com\PYGZsq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{password}\PYG{o}{:}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}testpassword\PYGZsq{}}\PYG{p}{,}
+\PYG{+w}{  }\PYG{p}{\PYGZcb{}),}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{headers}\PYG{o}{:}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}Content\PYGZhy{}Type\PYGZsq{}}\PYG{o}{:}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}application/json\PYGZsq{}}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}\PYG{+w}{ }\PYG{p}{\PYGZcb{});}
+\PYG{+w}{  }\PYG{k}{return}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{token}\PYG{o}{:}\PYG{+w}{ }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{json}\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}access\PYGZus{}token\PYGZsq{}}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZcb{};}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{k}{export}\PYG{+w}{ }\PYG{k}{default}\PYG{+w}{ }\PYG{k+kd}{function}\PYG{+w}{ }\PYG{p}{(}\PYG{n+nx}{data}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{headers}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{l+s+s1}{\PYGZsq{}Authorization\PYGZsq{}}\PYG{o}{:}\PYG{+w}{ }\PYG{l+s+sb}{`Bearer }\PYG{l+s+si}{\PYGZdl{}\PYGZob{}}\PYG{n+nx}{data}\PYG{p}{.}\PYG{n+nx}{token}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+sb}{`}\PYG{p}{,}
+\PYG{+w}{    }\PYG{l+s+s1}{\PYGZsq{}Content\PYGZhy{}Type\PYGZsq{}}\PYG{o}{:}\PYG{+w}{  }\PYG{l+s+s1}{\PYGZsq{}application/json\PYGZsq{}}\PYG{p}{,}
+\PYG{+w}{  }\PYG{p}{\PYGZcb{};}
+
+\PYG{+w}{  }\PYG{c+c1}{// GET /api/v1/study/queue}
+\PYG{+w}{  }\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{due}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n+nx}{http}\PYG{p}{.}\PYG{n+nx}{get}\PYG{p}{(}\PYG{l+s+sb}{`}\PYG{l+s+si}{\PYGZdl{}\PYGZob{}}\PYG{n+nx}{BASE}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+sb}{/api/v1/study/queue`}\PYG{p}{,}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{headers}\PYG{+w}{ }\PYG{p}{\PYGZcb{});}
+\PYG{+w}{  }\PYG{n+nx}{check}\PYG{p}{(}\PYG{n+nx}{due}\PYG{p}{,}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}due status 200\PYGZsq{}}\PYG{o}{:}\PYG{+w}{ }\PYG{p}{(}\PYG{n+nx}{r}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{=\PYGZgt{}}\PYG{+w}{ }\PYG{n+nx}{r}\PYG{p}{.}\PYG{n+nx}{status}\PYG{+w}{ }\PYG{o}{===}\PYG{+w}{ }\PYG{l+m+mf}{200}\PYG{+w}{ }\PYG{p}{\PYGZcb{});}
+\PYG{+w}{  }\PYG{n+nx}{errorRate}\PYG{p}{.}\PYG{n+nx}{add}\PYG{p}{(}\PYG{n+nx}{due}\PYG{p}{.}\PYG{n+nx}{status}\PYG{+w}{ }\PYG{o}{!==}\PYG{+w}{ }\PYG{l+m+mf}{200}\PYG{p}{);}
+\PYG{+w}{  }\PYG{n+nx}{studyLatency}\PYG{p}{.}\PYG{n+nx}{add}\PYG{p}{(}\PYG{n+nx}{due}\PYG{p}{.}\PYG{n+nx}{timings}\PYG{p}{.}\PYG{n+nx}{duration}\PYG{p}{);}
+
+\PYG{+w}{  }\PYG{c+c1}{// POST /api/v1/study/reviews}
+\PYG{+w}{  }\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{cardId}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n+nx}{due}\PYG{p}{.}\PYG{n+nx}{json}\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}cards[0].id\PYGZsq{}}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{||}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}dummy\PYGZhy{}id\PYGZsq{}}\PYG{p}{;}
+\PYG{+w}{  }\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{review}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n+nx}{http}\PYG{p}{.}\PYG{n+nx}{post}\PYG{p}{(}\PYG{l+s+sb}{`}\PYG{l+s+si}{\PYGZdl{}\PYGZob{}}\PYG{n+nx}{BASE}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+sb}{/api/v1/study/reviews`}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nb}{JSON}\PYG{p}{.}\PYG{n+nx}{stringify}\PYG{p}{(\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{card\PYGZus{}id}\PYG{o}{:}\PYG{+w}{ }\PYG{n+nx}{cardId}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{rating}\PYG{o}{:}\PYG{+w}{ }\PYG{l+m+mf}{3}\PYG{+w}{ }\PYG{p}{\PYGZcb{}),}
+\PYG{+w}{    }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{headers}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{  }\PYG{p}{);}
+\PYG{+w}{  }\PYG{n+nx}{check}\PYG{p}{(}\PYG{n+nx}{review}\PYG{p}{,}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}review status 200\PYGZsq{}}\PYG{o}{:}\PYG{+w}{ }\PYG{p}{(}\PYG{n+nx}{r}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{=\PYGZgt{}}\PYG{+w}{ }\PYG{n+nx}{r}\PYG{p}{.}\PYG{n+nx}{status}\PYG{+w}{ }\PYG{o}{===}\PYG{+w}{ }\PYG{l+m+mf}{200}\PYG{+w}{ }\PYG{p}{\PYGZcb{});}
+\PYG{+w}{  }\PYG{n+nx}{errorRate}\PYG{p}{.}\PYG{n+nx}{add}\PYG{p}{(}\PYG{n+nx}{review}\PYG{p}{.}\PYG{n+nx}{status}\PYG{+w}{ }\PYG{o}{!==}\PYG{+w}{ }\PYG{l+m+mf}{200}\PYG{p}{);}
+
+\PYG{+w}{  }\PYG{n+nx}{sleep}\PYG{p}{(}\PYG{l+m+mf}{0.5}\PYG{p}{);}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

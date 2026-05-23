@@ -1,0 +1,90 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{n+nt}{services}\PYG{p}{:}
+\PYG{+w}{  }\PYG{n+nt}{api}\PYG{p}{:}
+\PYG{+w}{    }\PYG{n+nt}{build}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{.}
+\PYG{+w}{    }\PYG{n+nt}{ports}\PYG{p}{:}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}8080:8080\PYGZdq{}}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}50052:50052\PYGZdq{}}
+\PYG{+w}{    }\PYG{n+nt}{env\PYGZus{}file}\PYG{p}{:}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{.env}
+\PYG{+w}{    }\PYG{n+nt}{volumes}\PYG{p}{:}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{./config.yaml:/app/config.yaml:ro}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{./migrations:/app/migrations:ro}
+\PYG{+w}{    }\PYG{n+nt}{depends\PYGZus{}on}\PYG{p}{:}
+\PYG{+w}{      }\PYG{n+nt}{db}\PYG{p}{:}
+\PYG{+w}{        }\PYG{n+nt}{condition}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{service\PYGZus{}healthy}
+\PYG{+w}{      }\PYG{n+nt}{redis}\PYG{p}{:}
+\PYG{+w}{        }\PYG{n+nt}{condition}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{service\PYGZus{}started}
+\PYG{+w}{      }\PYG{n+nt}{kafka}\PYG{p}{:}
+\PYG{+w}{        }\PYG{n+nt}{condition}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{service\PYGZus{}started}
+\PYG{+w}{      }\PYG{n+nt}{rustfs}\PYG{p}{:}\PYG{+w}{ }\PYG{p+pIndicator}{\PYGZob{}}\PYG{n+nt}{ condition}\PYG{p}{:}\PYG{+w}{ }\PYG{n+nv}{service\PYGZus{}started}\PYG{+w}{ }\PYG{p+pIndicator}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{n+nt}{restart}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{unless\PYGZhy{}stopped}
+
+\PYG{+w}{  }\PYG{n+nt}{db}\PYG{p}{:}
+\PYG{+w}{    }\PYG{n+nt}{image}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{postgres:15\PYGZhy{}alpine}
+\PYG{+w}{    }\PYG{n+nt}{environment}\PYG{p}{:}
+\PYG{+w}{      }\PYG{n+nt}{POSTGRES\PYGZus{}DB}\PYG{p}{:}\PYG{+w}{       }\PYG{l+lScalar+lScalarPlain}{sigmacards}
+\PYG{+w}{      }\PYG{n+nt}{POSTGRES\PYGZus{}USER}\PYG{p}{:}\PYG{+w}{     }\PYG{l+lScalar+lScalarPlain}{sigma}
+\PYG{+w}{      }\PYG{n+nt}{POSTGRES\PYGZus{}PASSWORD}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{sigma}
+\PYG{+w}{    }\PYG{n+nt}{ports}\PYG{p}{:}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}5432:5432\PYGZdq{}}
+\PYG{+w}{    }\PYG{n+nt}{volumes}\PYG{p}{:}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{pgdata:/var/lib/postgresql/data}
+\PYG{+w}{    }\PYG{n+nt}{healthcheck}\PYG{p}{:}
+\PYG{+w}{      }\PYG{n+nt}{test}\PYG{p}{:}\PYG{+w}{     }\PYG{p+pIndicator}{[}\PYG{l+s}{\PYGZdq{}CMD\PYGZhy{}SHELL\PYGZdq{}}\PYG{p+pIndicator}{,}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}pg\PYGZus{}isready}\PYG{n+nv}{ }\PYG{l+s}{\PYGZhy{}U}\PYG{n+nv}{ }\PYG{l+s}{sigma}\PYG{n+nv}{ }\PYG{l+s}{\PYGZhy{}d}\PYG{n+nv}{ }\PYG{l+s}{sigmacards\PYGZdq{}}\PYG{p+pIndicator}{]}
+\PYG{+w}{      }\PYG{n+nt}{interval}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{5s}
+\PYG{+w}{      }\PYG{n+nt}{timeout}\PYG{p}{:}\PYG{+w}{  }\PYG{l+lScalar+lScalarPlain}{5s}
+\PYG{+w}{      }\PYG{n+nt}{retries}\PYG{p}{:}\PYG{+w}{  }\PYG{l+lScalar+lScalarPlain}{10}
+\PYG{+w}{    }\PYG{n+nt}{restart}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{unless\PYGZhy{}stopped}
+
+\PYG{+w}{  }\PYG{n+nt}{redis}\PYG{p}{:}
+\PYG{+w}{    }\PYG{n+nt}{image}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{redis:7\PYGZhy{}alpine}
+\PYG{+w}{    }\PYG{n+nt}{ports}\PYG{p}{:}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}6379:6379\PYGZdq{}}
+\PYG{+w}{    }\PYG{n+nt}{command}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{redis\PYGZhy{}server \PYGZhy{}\PYGZhy{}requirepass sigma}
+\PYG{+w}{    }\PYG{n+nt}{restart}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{unless\PYGZhy{}stopped}
+
+\PYG{+w}{  }\PYG{n+nt}{kafka}\PYG{p}{:}
+\PYG{+w}{    }\PYG{n+nt}{image}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{apache/kafka:3.7.0}
+\PYG{+w}{    }\PYG{n+nt}{ports}\PYG{p}{:}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}9092:9092\PYGZdq{}}
+\PYG{+w}{    }\PYG{n+nt}{environment}\PYG{p}{:}
+\PYG{+w}{      }\PYG{n+nt}{KAFKA\PYGZus{}NODE\PYGZus{}ID}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{1}
+\PYG{+w}{      }\PYG{n+nt}{KAFKA\PYGZus{}PROCESS\PYGZus{}ROLES}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{broker,controller}
+\PYG{+w}{      }\PYG{n+nt}{KAFKA\PYGZus{}LISTENERS}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093}
+\PYG{+w}{      }\PYG{n+nt}{KAFKA\PYGZus{}ADVERTISED\PYGZus{}LISTENERS}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{PLAINTEXT://kafka:9092}
+\PYG{+w}{      }\PYG{n+nt}{KAFKA\PYGZus{}CONTROLLER\PYGZus{}LISTENER\PYGZus{}NAMES}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{CONTROLLER}
+\PYG{+w}{      }\PYG{n+nt}{KAFKA\PYGZus{}LISTENER\PYGZus{}SECURITY\PYGZus{}PROTOCOL\PYGZus{}MAP}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT}
+\PYG{+w}{      }\PYG{n+nt}{KAFKA\PYGZus{}OFFSETS\PYGZus{}TOPIC\PYGZus{}REPLICATION\PYGZus{}FACTOR}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{1}
+\PYG{+w}{      }\PYG{n+nt}{KAFKA\PYGZus{}CONTROLLER\PYGZus{}QUORUM\PYGZus{}VOTERS}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{1@localhost:9093}
+\PYG{+w}{      }\PYG{n+nt}{KAFKA\PYGZus{}AUTO\PYGZus{}CREATE\PYGZus{}TOPICS\PYGZus{}ENABLE}\PYG{p}{:}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}true\PYGZdq{}}
+\PYG{+w}{    }\PYG{n+nt}{restart}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{unless\PYGZhy{}stopped}
+
+\PYG{+w}{  }\PYG{n+nt}{kafka\PYGZhy{}ui}\PYG{p}{:}
+\PYG{+w}{    }\PYG{n+nt}{image}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{provectuslabs/kafka\PYGZhy{}ui:latest}
+\PYG{+w}{    }\PYG{n+nt}{ports}\PYG{p}{:}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}8090:8080\PYGZdq{}}
+\PYG{+w}{    }\PYG{n+nt}{environment}\PYG{p}{:}
+\PYG{+w}{      }\PYG{n+nt}{KAFKA\PYGZus{}CLUSTERS\PYGZus{}0\PYGZus{}NAME}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{local}
+\PYG{+w}{      }\PYG{n+nt}{KAFKA\PYGZus{}CLUSTERS\PYGZus{}0\PYGZus{}BOOTSTRAPSERVERS}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{kafka:9092}
+\PYG{+w}{    }\PYG{n+nt}{depends\PYGZus{}on}\PYG{p}{:}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{kafka}
+\PYG{+w}{    }\PYG{n+nt}{restart}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{unless\PYGZhy{}stopped}
+
+\PYG{+w}{  }\PYG{n+nt}{rustfs}\PYG{p}{:}
+\PYG{+w}{    }\PYG{n+nt}{image}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{minio/minio:latest}
+\PYG{+w}{    }\PYG{n+nt}{command}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{server /data \PYGZhy{}\PYGZhy{}console\PYGZhy{}address \PYGZdq{}:9001\PYGZdq{}}
+\PYG{+w}{    }\PYG{n+nt}{ports}\PYG{p}{:}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}9000:9000\PYGZdq{}}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}9001:9001\PYGZdq{}}
+\PYG{+w}{    }\PYG{n+nt}{environment}\PYG{p}{:}
+\PYG{+w}{      }\PYG{n+nt}{MINIO\PYGZus{}ROOT\PYGZus{}USER}\PYG{p}{:}\PYG{+w}{     }\PYG{l+lScalar+lScalarPlain}{minioadmin}
+\PYG{+w}{      }\PYG{n+nt}{MINIO\PYGZus{}ROOT\PYGZus{}PASSWORD}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{minioadmin}
+\PYG{+w}{    }\PYG{n+nt}{volumes}\PYG{p}{:}
+\PYG{+w}{      }\PYG{p+pIndicator}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{miniodata:/data}
+\PYG{+w}{    }\PYG{n+nt}{restart}\PYG{p}{:}\PYG{+w}{ }\PYG{l+lScalar+lScalarPlain}{unless\PYGZhy{}stopped}
+
+\PYG{n+nt}{volumes}\PYG{p}{:}
+\PYG{+w}{  }\PYG{n+nt}{pgdata}\PYG{p}{:}
+\PYG{+w}{  }\PYG{n+nt}{miniodata}\PYG{p}{:}
+\end{Verbatim}

@@ -1,0 +1,202 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kn}{import} \PYG{n+nn}{tkinter} \PYG{k}{as} \PYG{n+nn}{tk}  \PYG{c+c1}{\PYGZsh{} Библиотека для создания GUI}
+\PYG{k+kn}{from} \PYG{n+nn}{tkinter} \PYG{k+kn}{import} \PYG{n}{messagebox}  \PYG{c+c1}{\PYGZsh{} Модуль для отображения всплывающих сообщений}
+\PYG{k+kn}{import} \PYG{n+nn}{matplotlib.pyplot} \PYG{k}{as} \PYG{n+nn}{plt}  \PYG{c+c1}{\PYGZsh{} Библиотека для построения графиков}
+\PYG{k+kn}{from} \PYG{n+nn}{matplotlib.backends.backend\PYGZus{}tkagg} \PYG{k+kn}{import} \PYG{n}{FigureCanvasTkAgg}  \PYG{c+c1}{\PYGZsh{} Встраивание графиков в Tkinter}
+\PYG{k+kn}{import} \PYG{n+nn}{networkx} \PYG{k}{as} \PYG{n+nn}{nx}  \PYG{c+c1}{\PYGZsh{} Библиотека для работы с графами}
+
+\PYG{k}{class} \PYG{n+nc}{FamilyTreeApp}\PYG{p}{:}
+    \PYG{k}{def} \PYG{n+nf+fm}{\PYGZus{}\PYGZus{}init\PYGZus{}\PYGZus{}}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{root}\PYG{p}{):}
+        \PYG{c+c1}{\PYGZsh{} Инициализация окна приложения}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{root} \PYG{o}{=} \PYG{n}{root}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{root}\PYG{o}{.}\PYG{n}{title}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Генеалогическое дерево\PYGZdq{}}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Устанавливаем заголовок окна}
+
+        \PYG{c+c1}{\PYGZsh{} Создание пустого направленного графа для представления генеалогического дерева}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{family\PYGZus{}tree} \PYG{o}{=} \PYG{n}{nx}\PYG{o}{.}\PYG{n}{DiGraph}\PYG{p}{()}
+
+        \PYG{c+c1}{\PYGZsh{} Основной контейнер}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{main\PYGZus{}frame} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Frame}\PYG{p}{(}\PYG{n}{root}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Основной фрейм для размещения остальных виджетов}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{main\PYGZus{}frame}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{fill}\PYG{o}{=}\PYG{n}{tk}\PYG{o}{.}\PYG{n}{BOTH}\PYG{p}{,} \PYG{n}{expand}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Контейнер для графика}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{graph\PYGZus{}frame} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Frame}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{main\PYGZus{}frame}\PYG{p}{,} \PYG{n}{width}\PYG{o}{=}\PYG{l+m+mi}{400}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}white\PYGZdq{}}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Белый фон для графика}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{graph\PYGZus{}frame}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{side}\PYG{o}{=}\PYG{n}{tk}\PYG{o}{.}\PYG{n}{LEFT}\PYG{p}{,} \PYG{n}{fill}\PYG{o}{=}\PYG{n}{tk}\PYG{o}{.}\PYG{n}{BOTH}\PYG{p}{,} \PYG{n}{expand}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Контейнер для панели управления}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Frame}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{main\PYGZus{}frame}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZsh{}f7f7f7\PYGZdq{}}\PYG{p}{,} \PYG{n}{padx}\PYG{o}{=}\PYG{l+m+mi}{10}\PYG{p}{,} \PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{10}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Панель управления}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{side}\PYG{o}{=}\PYG{n}{tk}\PYG{o}{.}\PYG{n}{RIGHT}\PYG{p}{,} \PYG{n}{fill}\PYG{o}{=}\PYG{n}{tk}\PYG{o}{.}\PYG{n}{Y}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Панель для уведомлений}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{notification\PYGZus{}frame} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Frame}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZsh{}f7f7f7\PYGZdq{}}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Фрейм для отображения уведомлений}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{notification\PYGZus{}frame}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Поле для ввода имени персонажа}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{name\PYGZus{}label} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Label}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{text}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}Имя:\PYGZdq{}}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZsh{}f7f7f7\PYGZdq{}}\PYG{p}{,} \PYG{n}{font}\PYG{o}{=}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Arial\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{12}\PYG{p}{))}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{name\PYGZus{}label}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{name\PYGZus{}entry} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Entry}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{font}\PYG{o}{=}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Arial\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{12}\PYG{p}{))}  \PYG{c+c1}{\PYGZsh{} Поле ввода}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{name\PYGZus{}entry}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Радиокнопки для выбора пола}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{gender\PYGZus{}label} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Label}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{text}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}Пол:\PYGZdq{}}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZsh{}f7f7f7\PYGZdq{}}\PYG{p}{,} \PYG{n}{font}\PYG{o}{=}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Arial\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{12}\PYG{p}{))}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{gender\PYGZus{}label}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{gender\PYGZus{}var} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{StringVar}\PYG{p}{(}\PYG{n}{value}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}мужчина\PYGZdq{}}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Значение по умолчанию \PYGZhy{} \PYGZdq{}мужчина\PYGZdq{}}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{male\PYGZus{}radio} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Radiobutton}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{text}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}Мужчина\PYGZdq{}}\PYG{p}{,} \PYG{n}{variable}\PYG{o}{=}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{gender\PYGZus{}var}\PYG{p}{,} \PYG{n}{value}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}мужчина\PYGZdq{}}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZsh{}f7f7f7\PYGZdq{}}\PYG{p}{)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{male\PYGZus{}radio}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{female\PYGZus{}radio} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Radiobutton}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{text}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}Женщина\PYGZdq{}}\PYG{p}{,} \PYG{n}{variable}\PYG{o}{=}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{gender\PYGZus{}var}\PYG{p}{,} \PYG{n}{value}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}женщина\PYGZdq{}}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZsh{}f7f7f7\PYGZdq{}}\PYG{p}{)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{female\PYGZus{}radio}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Кнопка для добавления нового персонажа}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{add\PYGZus{}button} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Button}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{text}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}Добавить персонажа\PYGZdq{}}\PYG{p}{,} \PYG{n}{command}\PYG{o}{=}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{add\PYGZus{}character}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZsh{}4CAF50\PYGZdq{}}\PYG{p}{,} \PYG{n}{fg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}white\PYGZdq{}}\PYG{p}{,} \PYG{n}{font}\PYG{o}{=}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Arial\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{12}\PYG{p}{))}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{add\PYGZus{}button}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{10}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Поля для ввода имени родителя и ребёнка}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{parent\PYGZus{}label} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Label}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{text}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}Имя родителя:\PYGZdq{}}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZsh{}f7f7f7\PYGZdq{}}\PYG{p}{,} \PYG{n}{font}\PYG{o}{=}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Arial\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{12}\PYG{p}{))}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{parent\PYGZus{}label}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{parent\PYGZus{}entry} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Entry}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{font}\PYG{o}{=}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Arial\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{12}\PYG{p}{))}  \PYG{c+c1}{\PYGZsh{} Поле ввода имени родителя}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{parent\PYGZus{}entry}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{)}
+
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{child\PYGZus{}label} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Label}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{text}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}Имя ребенка:\PYGZdq{}}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZsh{}f7f7f7\PYGZdq{}}\PYG{p}{,} \PYG{n}{font}\PYG{o}{=}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Arial\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{12}\PYG{p}{))}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{child\PYGZus{}label}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{child\PYGZus{}entry} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Entry}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{font}\PYG{o}{=}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Arial\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{12}\PYG{p}{))}  \PYG{c+c1}{\PYGZsh{} Поле ввода имени ребёнка}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{child\PYGZus{}entry}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Кнопка для добавления связи}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{relation\PYGZus{}button} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Button}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{control\PYGZus{}frame}\PYG{p}{,} \PYG{n}{text}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}Добавить связь\PYGZdq{}}\PYG{p}{,} \PYG{n}{command}\PYG{o}{=}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{add\PYGZus{}relation}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZsh{}2196F3\PYGZdq{}}\PYG{p}{,} \PYG{n}{fg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}white\PYGZdq{}}\PYG{p}{,} \PYG{n}{font}\PYG{o}{=}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Arial\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{12}\PYG{p}{))}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{relation\PYGZus{}button}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{10}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Уведомление (скрыто по умолчанию)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{notification\PYGZus{}label} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Label}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{notification\PYGZus{}frame}\PYG{p}{,} \PYG{n}{text}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZdq{}}\PYG{p}{,} \PYG{n}{bg}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}lightgreen\PYGZdq{}}\PYG{p}{,} \PYG{n}{padx}\PYG{o}{=}\PYG{l+m+mi}{10}\PYG{p}{,} \PYG{n}{pady}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{notification\PYGZus{}label}\PYG{o}{.}\PYG{n}{pack\PYGZus{}forget}\PYG{p}{()}
+
+        \PYG{c+c1}{\PYGZsh{} Переменные для управления графиком}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{zoom\PYGZus{}scale} \PYG{o}{=} \PYG{l+m+mf}{1.0}  \PYG{c+c1}{\PYGZsh{} Текущий масштаб графика}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{drag\PYGZus{}start} \PYG{o}{=} \PYG{k+kc}{None}  \PYG{c+c1}{\PYGZsh{} Начальная точка для перемещения графа}
+
+    \PYG{k}{def} \PYG{n+nf}{show\PYGZus{}notification}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{message}\PYG{p}{):}
+        \PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Отображение уведомления.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{notification\PYGZus{}label}\PYG{o}{.}\PYG{n}{config}\PYG{p}{(}\PYG{n}{text}\PYG{o}{=}\PYG{n}{message}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Устанавливаем текст уведомления}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{notification\PYGZus{}label}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Показываем уведомление}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{root}\PYG{o}{.}\PYG{n}{after}\PYG{p}{(}\PYG{l+m+mi}{2000}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{notification\PYGZus{}label}\PYG{o}{.}\PYG{n}{pack\PYGZus{}forget}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Автоматически скрываем через 2 секунды}
+
+    \PYG{k}{def} \PYG{n+nf}{add\PYGZus{}character}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{):}
+        \PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Добавление нового персонажа в граф.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+        \PYG{n}{name} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{name\PYGZus{}entry}\PYG{o}{.}\PYG{n}{get}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Получаем имя из поля ввода}
+        \PYG{n}{gender} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{gender\PYGZus{}var}\PYG{o}{.}\PYG{n}{get}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Получаем выбранный пол}
+        \PYG{k}{if} \PYG{n}{name} \PYG{o+ow}{and} \PYG{n}{gender} \PYG{o+ow}{in} \PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}мужчина\PYGZdq{}}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}женщина\PYGZdq{}}\PYG{p}{]:}  \PYG{c+c1}{\PYGZsh{} Проверяем, что имя и пол корректны}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{family\PYGZus{}tree}\PYG{o}{.}\PYG{n}{add\PYGZus{}node}\PYG{p}{(}\PYG{n}{name}\PYG{p}{,} \PYG{n}{gender}\PYG{o}{=}\PYG{n}{gender}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Добавляем узел в граф}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{show\PYGZus{}notification}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Персонаж }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{name}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ добавлен!\PYGZdq{}}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Показываем уведомление}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{visualize}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Перерисовываем граф}
+        \PYG{k}{else}\PYG{p}{:}
+            \PYG{n}{messagebox}\PYG{o}{.}\PYG{n}{showerror}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Ошибка\PYGZdq{}}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}Введите корректные имя и пол.\PYGZdq{}}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Ошибка при некорректных данных}
+
+    \PYG{k}{def} \PYG{n+nf}{add\PYGZus{}relation}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{):}
+        \PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Добавление связи между персонажами.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+        \PYG{n}{parent} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{parent\PYGZus{}entry}\PYG{o}{.}\PYG{n}{get}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Имя родителя}
+        \PYG{n}{child} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{child\PYGZus{}entry}\PYG{o}{.}\PYG{n}{get}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Имя ребёнка}
+        \PYG{k}{if} \PYG{n}{parent} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{family\PYGZus{}tree} \PYG{o+ow}{and} \PYG{n}{child} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{family\PYGZus{}tree}\PYG{p}{:}  \PYG{c+c1}{\PYGZsh{} Проверяем, что оба узла существуют}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{family\PYGZus{}tree}\PYG{o}{.}\PYG{n}{add\PYGZus{}edge}\PYG{p}{(}\PYG{n}{parent}\PYG{p}{,} \PYG{n}{child}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Добавляем связь (ребро) в граф}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{show\PYGZus{}notification}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Связь между }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{parent}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ и }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{child}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ добавлена!\PYGZdq{}}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Показываем уведомление}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{visualize}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Перерисовываем граф}
+        \PYG{k}{else}\PYG{p}{:}
+            \PYG{n}{messagebox}\PYG{o}{.}\PYG{n}{showerror}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Ошибка\PYGZdq{}}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}Оба персонажа должны быть добавлены.\PYGZdq{}}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Ошибка, если узлы отсутствуют}
+
+    \PYG{k}{def} \PYG{n+nf}{visualize}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{):}
+        \PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Отрисовка графа.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+        \PYG{n}{plt}\PYG{o}{.}\PYG{n}{figure}\PYG{p}{(}\PYG{n}{figsize}\PYG{o}{=}\PYG{p}{(}\PYG{l+m+mi}{10}\PYG{p}{,} \PYG{l+m+mi}{8}\PYG{p}{))}  \PYG{c+c1}{\PYGZsh{} Создаём фигуру для графика}
+        \PYG{n}{plt}\PYG{o}{.}\PYG{n}{clf}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Очищаем текущую фигуру}
+
+        \PYG{c+c1}{\PYGZsh{} Определяем цвет узлов в зависимости от пола}
+        \PYG{n}{colors} \PYG{o}{=} \PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}lightblue\PYGZsq{}} \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{family\PYGZus{}tree}\PYG{o}{.}\PYG{n}{nodes}\PYG{p}{[}\PYG{n}{node}\PYG{p}{][}\PYG{l+s+s1}{\PYGZsq{}gender\PYGZsq{}}\PYG{p}{]} \PYG{o}{==} \PYG{l+s+s1}{\PYGZsq{}мужчина\PYGZsq{}} \PYG{k}{else} \PYG{l+s+s1}{\PYGZsq{}lightpink\PYGZsq{}} \PYG{k}{for} \PYG{n}{node} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{family\PYGZus{}tree}\PYG{o}{.}\PYG{n}{nodes}\PYG{p}{()]}
+
+        \PYG{c+c1}{\PYGZsh{} Вычисляем иерархические позиции узлов}
+        \PYG{n}{pos} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{\PYGZus{}get\PYGZus{}hierarchical\PYGZus{}positions}\PYG{p}{()}
+
+        \PYG{c+c1}{\PYGZsh{} Отрисовываем граф}
+        \PYG{n}{nx}\PYG{o}{.}\PYG{n}{draw}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{family\PYGZus{}tree}\PYG{p}{,} \PYG{n}{pos}\PYG{p}{,} \PYG{n}{with\PYGZus{}labels}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{,} \PYG{n}{node\PYGZus{}size}\PYG{o}{=}\PYG{l+m+mi}{2000}\PYG{p}{,} \PYG{n}{node\PYGZus{}color}\PYG{o}{=}\PYG{n}{colors}\PYG{p}{,} \PYG{n}{font\PYGZus{}size}\PYG{o}{=}\PYG{l+m+mi}{10}\PYG{p}{,} \PYG{n}{font\PYGZus{}weight}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}bold\PYGZsq{}}\PYG{p}{,} \PYG{n}{font\PYGZus{}color}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}black\PYGZsq{}}\PYG{p}{,} \PYG{n}{edge\PYGZus{}color}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}gray\PYGZsq{}}\PYG{p}{)}
+        \PYG{n}{plt}\PYG{o}{.}\PYG{n}{title}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Генеалогическое дерево\PYGZdq{}}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Вставляем график в окно Tkinter}
+        \PYG{k}{for} \PYG{n}{widget} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{graph\PYGZus{}frame}\PYG{o}{.}\PYG{n}{winfo\PYGZus{}children}\PYG{p}{():}
+            \PYG{n}{widget}\PYG{o}{.}\PYG{n}{destroy}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Удаляем старые виджеты}
+
+        \PYG{n}{canvas} \PYG{o}{=} \PYG{n}{FigureCanvasTkAgg}\PYG{p}{(}\PYG{n}{plt}\PYG{o}{.}\PYG{n}{gcf}\PYG{p}{(),} \PYG{n}{master}\PYG{o}{=}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{graph\PYGZus{}frame}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Встраиваем график}
+        \PYG{n}{canvas}\PYG{o}{.}\PYG{n}{draw}\PYG{p}{()}
+        \PYG{n}{canvas}\PYG{o}{.}\PYG{n}{get\PYGZus{}tk\PYGZus{}widget}\PYG{p}{()}\PYG{o}{.}\PYG{n}{pack}\PYG{p}{(}\PYG{n}{fill}\PYG{o}{=}\PYG{n}{tk}\PYG{o}{.}\PYG{n}{BOTH}\PYG{p}{,} \PYG{n}{expand}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Подключаем обработчики событий}
+        \PYG{n}{canvas}\PYG{o}{.}\PYG{n}{mpl\PYGZus{}connect}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}scroll\PYGZus{}event\PYGZdq{}}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{zoom}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Масштабирование}
+        \PYG{n}{canvas}\PYG{o}{.}\PYG{n}{mpl\PYGZus{}connect}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}button\PYGZus{}press\PYGZus{}event\PYGZdq{}}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{start\PYGZus{}drag}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Начало перемещения}
+        \PYG{n}{canvas}\PYG{o}{.}\PYG{n}{mpl\PYGZus{}connect}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}motion\PYGZus{}notify\PYGZus{}event\PYGZdq{}}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{drag}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Перемещение}
+        \PYG{n}{canvas}\PYG{o}{.}\PYG{n}{mpl\PYGZus{}connect}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}button\PYGZus{}release\PYGZus{}event\PYGZdq{}}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{stop\PYGZus{}drag}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Конец перемещения}
+
+    \PYG{k}{def} \PYG{n+nf}{\PYGZus{}get\PYGZus{}hierarchical\PYGZus{}positions}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{):}
+        \PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Вычисление иерархических позиций узлов графа.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+        \PYG{n}{pos} \PYG{o}{=} \PYG{p}{\PYGZob{}\PYGZcb{}}  \PYG{c+c1}{\PYGZsh{} Словарь для хранения позиций узлов}
+        \PYG{n}{layers} \PYG{o}{=} \PYG{p}{\PYGZob{}\PYGZcb{}}  \PYG{c+c1}{\PYGZsh{} Слои графа}
+
+        \PYG{k}{def} \PYG{n+nf}{\PYGZus{}create\PYGZus{}layers}\PYG{p}{(}\PYG{n}{node}\PYG{p}{,} \PYG{n}{depth}\PYG{p}{):}
+            \PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Рекурсивное распределение узлов по слоям.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+            \PYG{k}{if} \PYG{n}{depth} \PYG{o+ow}{not} \PYG{o+ow}{in} \PYG{n}{layers}\PYG{p}{:}
+                \PYG{n}{layers}\PYG{p}{[}\PYG{n}{depth}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[]}
+            \PYG{k}{if} \PYG{n}{node} \PYG{o+ow}{not} \PYG{o+ow}{in} \PYG{n}{layers}\PYG{p}{[}\PYG{n}{depth}\PYG{p}{]:}
+                \PYG{n}{layers}\PYG{p}{[}\PYG{n}{depth}\PYG{p}{]}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{node}\PYG{p}{)}
+            \PYG{k}{for} \PYG{n}{child} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{family\PYGZus{}tree}\PYG{o}{.}\PYG{n}{successors}\PYG{p}{(}\PYG{n}{node}\PYG{p}{):}  \PYG{c+c1}{\PYGZsh{} Для всех потомков}
+                \PYG{n}{\PYGZus{}create\PYGZus{}layers}\PYG{p}{(}\PYG{n}{child}\PYG{p}{,} \PYG{n}{depth} \PYG{o}{+} \PYG{l+m+mi}{1}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Находим корневые узлы (без родителей)}
+        \PYG{n}{root\PYGZus{}nodes} \PYG{o}{=} \PYG{p}{[}\PYG{n}{node} \PYG{k}{for} \PYG{n}{node} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{family\PYGZus{}tree}\PYG{o}{.}\PYG{n}{nodes}\PYG{p}{()} \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{family\PYGZus{}tree}\PYG{o}{.}\PYG{n}{in\PYGZus{}degree}\PYG{p}{(}\PYG{n}{node}\PYG{p}{)} \PYG{o}{==} \PYG{l+m+mi}{0}\PYG{p}{]}
+        \PYG{k}{for} \PYG{n}{root} \PYG{o+ow}{in} \PYG{n}{root\PYGZus{}nodes}\PYG{p}{:}
+            \PYG{n}{\PYGZus{}create\PYGZus{}layers}\PYG{p}{(}\PYG{n}{root}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Устанавливаем позиции узлов в слоях}
+        \PYG{k}{for} \PYG{n}{depth}\PYG{p}{,} \PYG{n}{nodes} \PYG{o+ow}{in} \PYG{n}{layers}\PYG{o}{.}\PYG{n}{items}\PYG{p}{():}
+            \PYG{n}{layer\PYGZus{}width} \PYG{o}{=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{nodes}\PYG{p}{)}
+            \PYG{n}{spacing} \PYG{o}{=} \PYG{l+m+mi}{2}  \PYG{c+c1}{\PYGZsh{} Расстояние между узлами}
+            \PYG{n}{start\PYGZus{}x} \PYG{o}{=} \PYG{o}{\PYGZhy{}}\PYG{n}{spacing} \PYG{o}{*} \PYG{p}{(}\PYG{n}{layer\PYGZus{}width} \PYG{o}{\PYGZhy{}} \PYG{l+m+mi}{1}\PYG{p}{)} \PYG{o}{/} \PYG{l+m+mi}{2}  \PYG{c+c1}{\PYGZsh{} Начальная позиция}
+
+            \PYG{k}{for} \PYG{n}{i}\PYG{p}{,} \PYG{n}{node} \PYG{o+ow}{in} \PYG{n+nb}{enumerate}\PYG{p}{(}\PYG{n}{nodes}\PYG{p}{):}
+                \PYG{n}{x} \PYG{o}{=} \PYG{n}{start\PYGZus{}x} \PYG{o}{+} \PYG{n}{i} \PYG{o}{*} \PYG{n}{spacing}
+                \PYG{n}{y} \PYG{o}{=} \PYG{o}{\PYGZhy{}}\PYG{n}{depth}
+                \PYG{n}{pos}\PYG{p}{[}\PYG{n}{node}\PYG{p}{]} \PYG{o}{=} \PYG{p}{(}\PYG{n}{x}\PYG{p}{,} \PYG{n}{y}\PYG{p}{)}
+
+        \PYG{k}{return} \PYG{n}{pos}
+
+    \PYG{k}{def} \PYG{n+nf}{zoom}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{event}\PYG{p}{):}
+        \PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Масштабирование графика.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+        \PYG{k}{if} \PYG{n}{event}\PYG{o}{.}\PYG{n}{button} \PYG{o}{==} \PYG{l+s+s1}{\PYGZsq{}up\PYGZsq{}}\PYG{p}{:}  \PYG{c+c1}{\PYGZsh{} Прокрутка вверх}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{zoom\PYGZus{}scale} \PYG{o}{=} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{zoom\PYGZus{}scale} \PYG{o}{*} \PYG{l+m+mf}{1.1}\PYG{p}{,} \PYG{l+m+mf}{10.0}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Максимальный масштаб}
+        \PYG{k}{elif} \PYG{n}{event}\PYG{o}{.}\PYG{n}{button} \PYG{o}{==} \PYG{l+s+s1}{\PYGZsq{}down\PYGZsq{}}\PYG{p}{:}  \PYG{c+c1}{\PYGZsh{} Прокрутка вниз}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{zoom\PYGZus{}scale} \PYG{o}{=} \PYG{n+nb}{max}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{zoom\PYGZus{}scale} \PYG{o}{/} \PYG{l+m+mf}{1.1}\PYG{p}{,} \PYG{l+m+mf}{0.1}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Минимальный масштаб}
+
+        \PYG{n}{ax} \PYG{o}{=} \PYG{n}{plt}\PYG{o}{.}\PYG{n}{gca}\PYG{p}{()}
+        \PYG{n}{ax}\PYG{o}{.}\PYG{n}{set\PYGZus{}xlim}\PYG{p}{([}\PYG{o}{\PYGZhy{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{zoom\PYGZus{}scale}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{zoom\PYGZus{}scale}\PYG{p}{])}
+        \PYG{n}{ax}\PYG{o}{.}\PYG{n}{set\PYGZus{}ylim}\PYG{p}{([}\PYG{o}{\PYGZhy{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{zoom\PYGZus{}scale}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{zoom\PYGZus{}scale}\PYG{p}{])}
+        \PYG{n}{plt}\PYG{o}{.}\PYG{n}{gcf}\PYG{p}{()}\PYG{o}{.}\PYG{n}{canvas}\PYG{o}{.}\PYG{n}{draw\PYGZus{}idle}\PYG{p}{()}
+
+    \PYG{k}{def} \PYG{n+nf}{start\PYGZus{}drag}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{event}\PYG{p}{):}
+        \PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Начало перемещения графика.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+        \PYG{k}{if} \PYG{n}{event}\PYG{o}{.}\PYG{n}{button} \PYG{o}{==} \PYG{l+m+mi}{1}\PYG{p}{:}  \PYG{c+c1}{\PYGZsh{} Левая кнопка мыши}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{drag\PYGZus{}start} \PYG{o}{=} \PYG{p}{(}\PYG{n}{event}\PYG{o}{.}\PYG{n}{xdata}\PYG{p}{,} \PYG{n}{event}\PYG{o}{.}\PYG{n}{ydata}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Сохраняем начальную точку}
+
+    \PYG{k}{def} \PYG{n+nf}{drag}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{event}\PYG{p}{):}
+        \PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Перемещение графика.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+        \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{drag\PYGZus{}start} \PYG{o+ow}{is} \PYG{k+kc}{None} \PYG{o+ow}{or} \PYG{n}{event}\PYG{o}{.}\PYG{n}{xdata} \PYG{o+ow}{is} \PYG{k+kc}{None} \PYG{o+ow}{or} \PYG{n}{event}\PYG{o}{.}\PYG{n}{ydata} \PYG{o+ow}{is} \PYG{k+kc}{None}\PYG{p}{:}
+            \PYG{k}{return}
+        \PYG{n}{dx} \PYG{o}{=} \PYG{n}{event}\PYG{o}{.}\PYG{n}{xdata} \PYG{o}{\PYGZhy{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{drag\PYGZus{}start}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}
+        \PYG{n}{dy} \PYG{o}{=} \PYG{n}{event}\PYG{o}{.}\PYG{n}{ydata} \PYG{o}{\PYGZhy{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{drag\PYGZus{}start}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}
+
+        \PYG{n}{ax} \PYG{o}{=} \PYG{n}{plt}\PYG{o}{.}\PYG{n}{gca}\PYG{p}{()}
+        \PYG{n}{ax}\PYG{o}{.}\PYG{n}{set\PYGZus{}xlim}\PYG{p}{(}\PYG{n}{ax}\PYG{o}{.}\PYG{n}{get\PYGZus{}xlim}\PYG{p}{()[}\PYG{l+m+mi}{0}\PYG{p}{]} \PYG{o}{\PYGZhy{}} \PYG{n}{dx}\PYG{p}{,} \PYG{n}{ax}\PYG{o}{.}\PYG{n}{get\PYGZus{}xlim}\PYG{p}{()[}\PYG{l+m+mi}{1}\PYG{p}{]} \PYG{o}{\PYGZhy{}} \PYG{n}{dx}\PYG{p}{)}
+        \PYG{n}{ax}\PYG{o}{.}\PYG{n}{set\PYGZus{}ylim}\PYG{p}{(}\PYG{n}{ax}\PYG{o}{.}\PYG{n}{get\PYGZus{}ylim}\PYG{p}{()[}\PYG{l+m+mi}{0}\PYG{p}{]} \PYG{o}{\PYGZhy{}} \PYG{n}{dy}\PYG{p}{,} \PYG{n}{ax}\PYG{o}{.}\PYG{n}{get\PYGZus{}ylim}\PYG{p}{()[}\PYG{l+m+mi}{1}\PYG{p}{]} \PYG{o}{\PYGZhy{}} \PYG{n}{dy}\PYG{p}{)}
+        \PYG{n}{plt}\PYG{o}{.}\PYG{n}{gcf}\PYG{p}{()}\PYG{o}{.}\PYG{n}{canvas}\PYG{o}{.}\PYG{n}{draw\PYGZus{}idle}\PYG{p}{()}
+
+    \PYG{k}{def} \PYG{n+nf}{stop\PYGZus{}drag}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{event}\PYG{p}{):}
+        \PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Окончание перемещения графика.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{drag\PYGZus{}start} \PYG{o}{=} \PYG{k+kc}{None}  \PYG{c+c1}{\PYGZsh{} Сбрасываем начальную точку}
+
+\PYG{c+c1}{\PYGZsh{} Запуск приложения}
+\PYG{k}{if} \PYG{n+nv+vm}{\PYGZus{}\PYGZus{}name\PYGZus{}\PYGZus{}} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}\PYGZus{}\PYGZus{}main\PYGZus{}\PYGZus{}\PYGZdq{}}\PYG{p}{:}
+    \PYG{n}{root} \PYG{o}{=} \PYG{n}{tk}\PYG{o}{.}\PYG{n}{Tk}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Создаём окно Tkinter}
+    \PYG{n}{app} \PYG{o}{=} \PYG{n}{FamilyTreeApp}\PYG{p}{(}\PYG{n}{root}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Создаём экземпляр приложения}
+    \PYG{n}{root}\PYG{o}{.}\PYG{n}{mainloop}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Запускаем главный цикл Tkinter}
+\end{Verbatim}

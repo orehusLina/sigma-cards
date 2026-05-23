@@ -1,0 +1,8 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{public}\PYG{+w}{ }\PYG{k}{async}\PYG{+w}{ }\PYG{n}{Task}\PYG{o}{\PYGZlt{}}\PYG{n}{ExchangeRate}\PYG{o}{?\PYGZgt{}}\PYG{+w}{ }\PYG{n}{GetRateAsync}\PYG{p}{(}\PYG{k+kt}{string}\PYG{+w}{ }\PYG{k}{from}\PYG{p}{,}\PYG{+w}{ }\PYG{k+kt}{string}\PYG{+w}{ }\PYG{n}{to}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k}{return}\PYG{+w}{ }\PYG{k}{await}\PYG{+w}{ }\PYG{n}{\PYGZus{}db}\PYG{p}{.}\PYG{n}{ExchangeRates}
+\PYG{+w}{    }\PYG{p}{.}\PYG{n}{Where}\PYG{p}{(}\PYG{n}{r}\PYG{+w}{ }\PYG{o}{=\PYGZgt{}}\PYG{+w}{ }\PYG{n}{r}\PYG{p}{.}\PYG{n}{BaseCurrency}\PYG{p}{.}\PYG{n}{Code}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{k}{from}\PYG{+w}{ }\PYG{o}{\PYGZam{}\PYGZam{}}\PYG{+w}{ }\PYG{n}{r}\PYG{p}{.}\PYG{n}{TargetCurrency}\PYG{p}{.}\PYG{n}{Code}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{n}{to}\PYG{p}{)}
+\PYG{+w}{    }\PYG{p}{.}\PYG{n}{OrderByDescending}\PYG{p}{(}\PYG{n}{r}\PYG{+w}{ }\PYG{o}{=\PYGZgt{}}\PYG{+w}{ }\PYG{n}{r}\PYG{p}{.}\PYG{n}{UpdatedAt}\PYG{p}{)}
+\PYG{+w}{    }\PYG{p}{.}\PYG{n}{FirstOrDefaultAsync}\PYG{p}{();}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

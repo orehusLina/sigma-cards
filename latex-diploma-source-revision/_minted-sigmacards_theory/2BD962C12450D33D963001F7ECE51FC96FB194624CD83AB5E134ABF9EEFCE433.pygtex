@@ -1,0 +1,56 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{class}\PYG{+w}{ }\PYG{n+nc}{\PYGZus{}StudySessionScreenState}\PYG{+w}{ }\PYG{n}{extends}\PYG{+w}{ }\PYG{n}{State}\PYG{o}{\PYGZlt{}}\PYG{n}{StudySessionScreen}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n}{List}\PYG{o}{\PYGZlt{}}\PYG{n}{DueCard}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{n}{\PYGZus{}cards}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{p}{[];}
+\PYG{+w}{    }\PYG{k+kt}{int}\PYG{+w}{ }\PYG{n}{\PYGZus{}index}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m}{0}\PYG{p}{;}
+\PYG{+w}{    }\PYG{k+kt}{bool}\PYG{+w}{ }\PYG{n}{\PYGZus{}flipped}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{false}\PYG{p}{;}
+\PYG{+w}{    }\PYG{n}{DateTime}\PYG{o}{?}\PYG{+w}{ }\PYG{n}{\PYGZus{}start}\PYG{p}{;}
+
+\PYG{+w}{    }\PYG{n}{@override}
+\PYG{+w}{    }\PYG{k}{void}\PYG{+w}{ }\PYG{n+nf}{initState}\PYG{p}{()}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{n}{super}\PYG{p}{.}\PYG{n}{initState}\PYG{p}{();}
+\PYG{+w}{        }\PYG{n}{\PYGZus{}loadDueCards}\PYG{p}{();}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{    }\PYG{n}{Future}\PYG{o}{\PYGZlt{}}\PYG{k}{void}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{n}{\PYGZus{}loadDueCards}\PYG{p}{()}\PYG{+w}{ }\PYG{k}{async}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{n}{final}\PYG{+w}{ }\PYG{n}{res}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{await}\PYG{+w}{ }\PYG{n}{ApiService}\PYG{p}{.}\PYG{n}{getDueCards}\PYG{p}{(}
+\PYG{+w}{        }\PYG{n}{deckId}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{widget}\PYG{p}{.}\PYG{n}{deck}\PYG{p}{.}\PYG{n}{id}\PYG{p}{,}
+\PYG{+w}{        }\PYG{n}{limit}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m}{100}\PYG{p}{,}
+\PYG{+w}{        }\PYG{p}{);}
+
+\PYG{+w}{        }\PYG{n}{setState}\PYG{p}{(()}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{n}{\PYGZus{}cards}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{res}\PYG{p}{[}\PYG{err}{\PYGZsq{}}\PYG{n}{cards}\PYG{err}{\PYGZsq{}}\PYG{p}{]}\PYG{+w}{ }\PYG{k}{as}\PYG{+w}{ }\PYG{n}{List}\PYG{p}{)}
+\PYG{+w}{            }\PYG{p}{.}\PYG{n}{map}\PYG{p}{((}\PYG{n}{e}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{=\PYGZgt{}}\PYG{+w}{ }\PYG{n}{DueCard}\PYG{p}{.}\PYG{n}{fromJson}\PYG{p}{(}\PYG{n}{e}\PYG{p}{))}
+\PYG{+w}{            }\PYG{p}{.}\PYG{n}{toList}\PYG{p}{();}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{});}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{    }\PYG{k}{void}\PYG{+w}{ }\PYG{n+nf}{\PYGZus{}flip}\PYG{p}{()}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{n}{setState}\PYG{p}{(()}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{n}{\PYGZus{}flipped}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{o}{!}\PYG{n}{\PYGZus{}flipped}\PYG{p}{;}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{\PYGZus{}flipped}\PYG{p}{)}\PYG{+w}{ }\PYG{n}{\PYGZus{}start}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{DateTime}\PYG{p}{.}\PYG{n}{now}\PYG{p}{();}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{});}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{    }\PYG{n}{Future}\PYG{o}{\PYGZlt{}}\PYG{k}{void}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{n}{\PYGZus{}review}\PYG{p}{(}\PYG{k+kt}{int}\PYG{+w}{ }\PYG{n}{rating}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{async}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{n}{final}\PYG{+w}{ }\PYG{n}{card}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{\PYGZus{}cards}\PYG{p}{[}\PYG{n}{\PYGZus{}index}\PYG{p}{];}
+\PYG{+w}{        }\PYG{n}{final}\PYG{+w}{ }\PYG{n}{duration}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{DateTime}\PYG{p}{.}\PYG{n}{now}\PYG{p}{().}\PYG{n}{difference}\PYG{p}{(}\PYG{n}{\PYGZus{}start}\PYG{o}{!}\PYG{p}{).}\PYG{n}{inMilliseconds}\PYG{p}{;}
+
+\PYG{+w}{        }\PYG{k}{await}\PYG{+w}{ }\PYG{n}{ApiService}\PYG{p}{.}\PYG{n}{submitReview}\PYG{p}{(}
+\PYG{+w}{        }\PYG{n}{userCardId}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{card}\PYG{p}{.}\PYG{n}{userCardId}\PYG{p}{,}
+\PYG{+w}{        }\PYG{n}{rating}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{rating}\PYG{p}{,}
+\PYG{+w}{        }\PYG{n}{durationMs}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{duration}\PYG{p}{,}
+\PYG{+w}{        }\PYG{p}{);}
+
+\PYG{+w}{        }\PYG{n}{setState}\PYG{p}{(()}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{n}{\PYGZus{}index}\PYG{o}{++}\PYG{p}{;}
+\PYG{+w}{        }\PYG{n}{\PYGZus{}flipped}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{false}\PYG{p}{;}
+\PYG{+w}{        }\PYG{n}{\PYGZus{}start}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{null}\PYG{p}{;}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{});}
+
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{\PYGZus{}index}\PYG{+w}{ }\PYG{o}{\PYGZgt{}=}\PYG{+w}{ }\PYG{n}{\PYGZus{}cards}\PYG{p}{.}\PYG{n}{length}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{n}{widget}\PYG{p}{.}\PYG{n}{onComplete}\PYG{p}{(}\PYG{n}{widget}\PYG{p}{.}\PYG{n}{deck}\PYG{p}{);}
+\PYG{+w}{        }\PYG{n}{Navigator}\PYG{p}{.}\PYG{n}{pop}\PYG{p}{(}\PYG{n}{context}\PYG{p}{);}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

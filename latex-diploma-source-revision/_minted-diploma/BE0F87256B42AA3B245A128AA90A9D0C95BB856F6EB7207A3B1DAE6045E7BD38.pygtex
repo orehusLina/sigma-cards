@@ -1,0 +1,54 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kn}{package}\PYG{+w}{ }\PYG{n+nx}{handler}
+
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{l+s}{\PYGZdq{}github.com/gin\PYGZhy{}gonic/gin\PYGZdq{}}
+\PYG{+w}{    }\PYG{l+s}{\PYGZdq{}go.uber.org/zap\PYGZdq{}}
+\PYG{p}{)}
+
+\PYG{k+kd}{func}\PYG{+w}{ }\PYG{n+nx}{SetupRouter}\PYG{p}{(}
+\PYG{+w}{    }\PYG{n+nx}{authH}\PYG{+w}{    }\PYG{o}{*}\PYG{n+nx}{AuthHandler}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nx}{deckH}\PYG{+w}{    }\PYG{o}{*}\PYG{n+nx}{DeckHandler}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nx}{cardH}\PYG{+w}{    }\PYG{o}{*}\PYG{n+nx}{CardHandler}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nx}{studyH}\PYG{+w}{   }\PYG{o}{*}\PYG{n+nx}{StudyHandler}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nx}{logger}\PYG{+w}{   }\PYG{o}{*}\PYG{n+nx}{zap}\PYG{p}{.}\PYG{n+nx}{Logger}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nx}{jwtKey}\PYG{+w}{   }\PYG{p}{[]}\PYG{k+kt}{byte}\PYG{p}{,}
+\PYG{p}{)}\PYG{+w}{ }\PYG{o}{*}\PYG{n+nx}{gin}\PYG{p}{.}\PYG{n+nx}{Engine}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n+nx}{r}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{gin}\PYG{p}{.}\PYG{n+nx}{New}\PYG{p}{()}
+\PYG{+w}{    }\PYG{n+nx}{r}\PYG{p}{.}\PYG{n+nx}{Use}\PYG{p}{(}\PYG{n+nx}{gin}\PYG{p}{.}\PYG{n+nx}{Recovery}\PYG{p}{())}
+\PYG{+w}{    }\PYG{n+nx}{r}\PYG{p}{.}\PYG{n+nx}{Use}\PYG{p}{(}\PYG{n+nx}{RequestLogger}\PYG{p}{(}\PYG{n+nx}{logger}\PYG{p}{))}
+
+\PYG{+w}{    }\PYG{n+nx}{api}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{r}\PYG{p}{.}\PYG{n+nx}{Group}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/api/v1\PYGZdq{}}\PYG{p}{)}
+\PYG{+w}{    }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{n+nx}{auth}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{api}\PYG{p}{.}\PYG{n+nx}{Group}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/auth\PYGZdq{}}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{auth}\PYG{p}{.}\PYG{n+nx}{POST}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/register\PYGZdq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{authH}\PYG{p}{.}\PYG{n+nx}{Register}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{auth}\PYG{p}{.}\PYG{n+nx}{POST}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/login\PYGZdq{}}\PYG{p}{,}\PYG{+w}{    }\PYG{n+nx}{authH}\PYG{p}{.}\PYG{n+nx}{Login}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{auth}\PYG{p}{.}\PYG{n+nx}{POST}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/refresh\PYGZdq{}}\PYG{p}{,}\PYG{+w}{  }\PYG{n+nx}{authH}\PYG{p}{.}\PYG{n+nx}{Refresh}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{auth}\PYG{p}{.}\PYG{n+nx}{POST}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/logout\PYGZdq{}}\PYG{p}{,}\PYG{+w}{   }\PYG{n+nx}{authH}\PYG{p}{.}\PYG{n+nx}{Logout}\PYG{p}{)}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{n+nx}{protected}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{api}\PYG{p}{.}\PYG{n+nx}{Group}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/\PYGZdq{}}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{protected}\PYG{p}{.}\PYG{n+nx}{Use}\PYG{p}{(}\PYG{n+nx}{JWTMiddleware}\PYG{p}{(}\PYG{n+nx}{jwtKey}\PYG{p}{))}
+\PYG{+w}{        }\PYG{n+nx}{protected}\PYG{p}{.}\PYG{n+nx}{Use}\PYG{p}{(}\PYG{n+nx}{IdempotencyMiddleware}\PYG{p}{())}
+
+\PYG{+w}{        }\PYG{n+nx}{decks}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{protected}\PYG{p}{.}\PYG{n+nx}{Group}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/decks\PYGZdq{}}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{decks}\PYG{p}{.}\PYG{n+nx}{GET}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}\PYGZdq{}}\PYG{p}{,}\PYG{+w}{          }\PYG{n+nx}{deckH}\PYG{p}{.}\PYG{n+nx}{List}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{decks}\PYG{p}{.}\PYG{n+nx}{POST}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}\PYGZdq{}}\PYG{p}{,}\PYG{+w}{         }\PYG{n+nx}{deckH}\PYG{p}{.}\PYG{n+nx}{Create}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{decks}\PYG{p}{.}\PYG{n+nx}{GET}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/:id\PYGZdq{}}\PYG{p}{,}\PYG{+w}{      }\PYG{n+nx}{deckH}\PYG{p}{.}\PYG{n+nx}{Get}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{decks}\PYG{p}{.}\PYG{n+nx}{PATCH}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/:id\PYGZdq{}}\PYG{p}{,}\PYG{+w}{    }\PYG{n+nx}{deckH}\PYG{p}{.}\PYG{n+nx}{Update}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{decks}\PYG{p}{.}\PYG{n+nx}{DELETE}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/:id\PYGZdq{}}\PYG{p}{,}\PYG{+w}{   }\PYG{n+nx}{deckH}\PYG{p}{.}\PYG{n+nx}{Delete}\PYG{p}{)}
+
+\PYG{+w}{        }\PYG{n+nx}{cards}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{protected}\PYG{p}{.}\PYG{n+nx}{Group}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/decks/:deckId/cards\PYGZdq{}}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{cards}\PYG{p}{.}\PYG{n+nx}{GET}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}\PYGZdq{}}\PYG{p}{,}\PYG{+w}{          }\PYG{n+nx}{cardH}\PYG{p}{.}\PYG{n+nx}{List}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{cards}\PYG{p}{.}\PYG{n+nx}{POST}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}\PYGZdq{}}\PYG{p}{,}\PYG{+w}{         }\PYG{n+nx}{cardH}\PYG{p}{.}\PYG{n+nx}{Create}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{cards}\PYG{p}{.}\PYG{n+nx}{PATCH}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/:id\PYGZdq{}}\PYG{p}{,}\PYG{+w}{    }\PYG{n+nx}{cardH}\PYG{p}{.}\PYG{n+nx}{Update}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{cards}\PYG{p}{.}\PYG{n+nx}{DELETE}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/:id\PYGZdq{}}\PYG{p}{,}\PYG{+w}{   }\PYG{n+nx}{cardH}\PYG{p}{.}\PYG{n+nx}{Delete}\PYG{p}{)}
+
+\PYG{+w}{        }\PYG{n+nx}{study}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{protected}\PYG{p}{.}\PYG{n+nx}{Group}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/study\PYGZdq{}}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{study}\PYG{p}{.}\PYG{n+nx}{GET}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/queue\PYGZdq{}}\PYG{p}{,}\PYG{+w}{    }\PYG{n+nx}{studyH}\PYG{p}{.}\PYG{n+nx}{Queue}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{study}\PYG{p}{.}\PYG{n+nx}{POST}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/reviews\PYGZdq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{studyH}\PYG{p}{.}\PYG{n+nx}{Review}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{study}\PYG{p}{.}\PYG{n+nx}{GET}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}/stats\PYGZdq{}}\PYG{p}{,}\PYG{+w}{    }\PYG{n+nx}{studyH}\PYG{p}{.}\PYG{n+nx}{Stats}\PYG{p}{)}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nx}{r}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

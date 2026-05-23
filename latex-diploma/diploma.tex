@@ -1,0 +1,1125 @@
+﻿\documentclass[bachelor, och, diploma]{SCWorks}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{float}
+
+\usepackage[compress]{cite}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{fancyvrb}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage[strict]{chngpage}
+
+\usepackage[english,russian]{babel}
+\usepackage{minted}
+\usepackage{tempora}
+\usepackage{booktabs}
+\usepackage[colorlinks=false]{hyperref}
+
+\newcommand{\eqdef}{\stackrel {\rm def}{=}}
+\newtheorem{lem}{Лемма}
+
+\begin{document}
+
+% Кафедра (в родительном падеже)
+\chair{математической кибернетики и компьютерных наук}
+
+% Тема работы
+\title{Разработка мобильного приложения SigmaCards для интервального повторения с серверной частью на языке Go}
+
+% Курс
+\course{4}
+
+% Группа
+\group{451}
+
+% Специальность/направление код - наименование
+\napravlenie{09.03.04 "--- Программная инженерия}
+
+% Для студентки.
+\studenttitle{студентки}
+
+% Фамилия, имя, отчество в родительном падеже
+\author{Ореховой Алины Сергеевны}
+
+% Заведующий кафедрой
+\chtitle{доцент, к.\,ф.-м.\,н.}
+\chname{С.\,В.\,Миронов}
+
+% Научный руководитель
+\satitle{доцент, к.\,ф.-м.\,н.}
+\saname{С.\,В.\,Миронов}
+
+% Год выполнения
+\date{2026}
+
+\maketitle
+
+\tableofcontents
+
+% =====================================================================
+%  ВВЕДЕНИЕ
+% =====================================================================
+\intro
+
+В современном образовании наблюдается устойчивая тенденция к цифровизации учебного процесса и широкому применению мобильных технологий. Смартфоны становятся основным инструментом самообразования: по данным исследований в области мобильного обучения, более 70~\% студентов используют мобильные приложения для подготовки к экзаменам\cite{35}. При этом одной из ключевых проблем остаётся эффективность запоминания большого объёма учебного материала в условиях информационной перегрузки.
+
+Научно обоснованным решением данной проблемы является система интервального повторения (Spaced Repetition System, SRS), разработанная на основе открытий немецкого психолога Германа Эббингауза об экспоненциальном забывании информации со временем\cite{26}. Алгоритмы SRS адаптивно планируют повторения так, чтобы предъявлять материал в момент, когда вероятность его воспроизведения приближается к критическому порогу, что позволяет минимизировать количество повторений при сохранении долгосрочного удержания\cite{29}. Современные алгоритмы, в частности FSRS (Free Spaced Repetition Scheduler), превосходят классический SM-2 по точности моделирования процессов памяти\cite{24}.
+
+Основным барьером на пути к массовому использованию SRS остаётся трудоёмкость ручного создания учебных карточек. Развитие технологий оптического распознавания текста (OCR) и больших языковых моделей (LLM) открывает возможность автоматизации этого процесса: ML-сервис способен преобразовывать рукописные конспекты и PDF-документы в структурированные карточки за секунды\cite{32,33,43}.
+
+Целью настоящей выпускной квалификационной работы является проектирование и разработка мобильного приложения SigmaCards~--- системы интервального повторения с автоматизированным созданием карточек. Приложение представляет собой распределённую систему, включающую мобильный клиент на Flutter и серверную часть, реализованную на языке программирования Go с использованием фреймворка Gin\cite{8,48}. Интеграция с ML-сервисом осуществляется посредством Apache Kafka и протокола gRPC\cite{19,21}.
+
+Актуальность работы определяется тремя факторами. Во-первых, рост числа пользователей мобильных образовательных приложений требует серверной части с высокой пропускной способностью и низкой задержкой при ограниченных аппаратных ресурсах. Во-вторых, в современной практике систем интервального повторения чаще применяются стохастические модели памяти, так как их преимущество подтверждается эмпирическими данными и сравнительными экспериментами\cite{4}. В-третьих, появление доступных API для больших языковых моделей (GigaChat, YandexGPT) делает практически возможной автоматизацию ручного создания карточек, которая ранее являлась основным барьером для массового использования систем интервального повторения.
+
+Для достижения поставленной цели необходимо решить следующие задачи:
+
+\begin{enumerate}
+    \item Провести анализ психологических основ интервального повторения и сравнить алгоритмы SM-2 и FSRS v6;
+    \item Изучить существующие приложения для SRS-обучения и обосновать проектные решения;
+    \item Спроектировать микросервисную архитектуру системы с применением принципов чистой архитектуры и DDD;
+    \item Разработать реляционную схему базы данных PostgreSQL с поддержкой оптимистичной блокировки;
+    \item Реализовать серверную часть на языке Go: HTTP API (Gin), слой доступа к данным (GORM), алгоритм FSRS v6, JWT-аутентификацию и идемпотентный слой на Redis;
+    \item Реализовать асинхронную интеграцию с ML-сервисом через Apache Kafka и синхронное gRPC-взаимодействие;
+    \item Разработать мобильный клиент на Flutter с поддержкой режима изучения карточек;
+    \item Провести нагрузочное тестирование серверной части с помощью инструмента k6 и проанализировать поведение системы под нагрузкой различной интенсивности.
+\end{enumerate}
+
+% =====================================================================
+%  ГЛАВА 1: Анализ предметной области
+% =====================================================================
+\section{Анализ предметной области и обоснование проектных решений}
+
+\subsection{Психологические основы интервального повторения}
+
+Изучение и запоминание информации является фундаментальным когнитивным процессом, интенсивно исследуемым с конца XIX века. Немецкий психолог Герман Эббингауз в 1885 году установил, что забывание информации подчиняется экспоненциальному закону: в первые часы после запоминания скорость потери материала максимальна и постепенно снижается\cite{26}. Кривая забывания Эббингауза стала теоретическим фундаментом для разработки методов оптимального планирования повторений.
+
+Принципиальное значение для педагогической практики имеет эффект распределённой практики (distributed practice effect), состоящий в том, что многократные повторения, распределённые во времени, обеспечивают значительно более долгосрочное удержание информации по сравнению с равным числом сосредоточенных повторений\cite{26,27}. Метааналитическое исследование Cepeda et al., охватившее 254 экспериментальные работы, показало, что оптимальный межсессионный интервал для максимизации долгосрочного удержания составляет от 10 до 20~\% от целевого периода хранения материала\cite{27}. Таким образом, для запоминания информации на один год оптимальный интервал между двумя повторениями составляет около 1--2 месяцев.
+
+Ещё одним когнитивным феноменом, положенным в основу современных SRS, является эффект тестирования (testing effect или retrieval practice effect): попытка вспомнить информацию сама по себе является более эффективным способом её закрепления, чем пассивное перечитывание\cite{28}. Данный эффект объясняется тем, что активное воспроизведение укрепляет долгосрочные следы памяти сильнее, чем простое ознакомление с материалом. С практической точки зрения это означает, что карточки формата «вопрос~--- ответ» являются оптимальным инструментом для организации повторений.
+
+Современные математические модели процессов памяти используют двухкомпонентную модель: силу памяти описывается через стабильность (stability, S) и воспроизводимость (retrievability, R)\cite{25}. Стабильность характеризует скорость забывания и увеличивается с каждым успешным повторением. Воспроизводимость~--- текущая вероятность правильного воспроизведения материала в данный момент~--- снижается со временем в соответствии с формулой:
+
+\begin{equation}
+R(t, S) = \left(1 + \frac{FACTOR \cdot t}{9 \cdot S}\right)^{-1},
+\label{eq:retrievability}
+\end{equation}
+
+\noindent где $t$~--- время в днях, прошедшее с последнего повторения, $S$~--- стабильность, $FACTOR = 19/81 \approx 0{,}234$\cite{24}. Данная формула обеспечивает плавное убывание воспроизводимости от 1 в момент повторения до нуля по мере течения времени, при этом скорость убывания обратно пропорциональна стабильности.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{pics/forgetting_curve_fsrs.png}
+  \caption{Динамика воспроизводимости материала: без повторений и при оптимальном расписании по FSRS v6}
+  \label{fig:forgetting_fsrs}
+\end{figure}
+
+Работа Tabibian et al.\cite{29} формализовала задачу оптимизации расписания повторений как стохастический оптимальный контроль с точечными процессами Хоукса. В экспериментах на наборе данных Duolingo, охватывающем 5,3 миллиона сессий повторения 73 тысяч пользователей, предложенный алгоритм MEMORIZE превзошёл эвристические подходы по показателю эмпирической вероятности удержания на 15~\% при том же бюджете повторений.
+
+\subsection{Алгоритмы интервального повторения}
+
+Первым широко применяемым алгоритмом интервального повторения стал SM-2, разработанный Петром Возняком в 1987--1991 годах и описанный в работе\cite{30}. В алгоритме SM-2 пользователь оценивает качество воспроизведения материала по шкале от 0 до 5, после чего система обновляет два параметра карточки: фактор лёгкости (EF, ease factor, начальное значение 2,5) и интервал (I). Правила обновления следующие: при оценке $q \geq 3$ интервал умножается на EF, при $q < 3$ интервал сбрасывается; EF обновляется по формуле $\mathrm{EF}' = \mathrm{EF} + (0{,}1 - (5-q)(0{,}08 + (5-q) \cdot 0{,}02))$\cite{30}.
+
+Алгоритм SM-2 получил широкое распространение в приложении Anki и стал де-факто стандартом SRS на протяжении более 30 лет. Однако его существенным ограничением является упрощённая линейная модель памяти: EF не учитывает текущее состояние памяти и не различает стабильность и сложность материала\cite{24}.
+
+Алгоритм FSRS (Free Spaced Repetition Scheduler), разработанный Ye, Su и Cao\cite{24} и впоследствии расширенный в работах Su et al.\cite{25}, использует принципиально иную двухкомпонентную модель памяти с тремя ключевыми параметрами карточки: стабильность~$S$ (скорость забывания), сложность~$D$ (индивидуальная трудность материала) и воспроизводимость~$R$ (вычисляется по формуле~\ref{eq:retrievability}). Каждая карточка находится в одном из четырёх состояний: \verb|New| (новая), \verb|Learning| (в процессе первичного изучения), Review (регулярные повторения), Relearning (повторное изучение после ошибки). Пользователь может выставить одну из четырёх оценок: \verb|Again|~(1), \verb|Hard|~(2), \verb|Good|~(3), \verb|Easy|~(4).
+
+После первого знакомства с карточкой начальная стабильность $S_0$ определяется оценкой пользователя: $S_0(\text{Again}) = 0{,}4$; $S_0(\text{Hard}) = 1{,}18$; $S_0(\text{Good}) = 3{,}44$; $S_0(\text{Easy}) = 9{,}03$. Начальная сложность вычисляется как:
+
+\begin{equation}
+D_0 = 4{,}072 - 0{,}92 \cdot (\text{rating} - 1).
+\label{eq:init_difficulty}
+\end{equation}
+
+После каждого успешного повторения (оценки Hard, Good, Easy) сложность и стабильность обновляются:
+
+\begin{equation}
+D' = D + \Delta D, \quad \Delta D = -0{,}206 \cdot (\text{rating} - 3) + 0{,}1 \cdot (D - 4{,}072),
+\label{eq:difficulty_update}
+\end{equation}
+
+\begin{equation}
+S' = S \cdot \left( e^{0{,}9 \ln w} \cdot (11 - D) \cdot S^{-0{,}228} \cdot (e^{0{,}072 \cdot (1-R)} - 1) + 1 \right),
+\label{eq:stability_update}
+\end{equation}
+
+\noindent где $w$ зависит от оценки: $w(\text{Hard}) = 1{,}1$, $w(\text{Good}) = 1{,}0$, $w(\text{Easy}) = 1{,}3$\cite{24}.
+
+Перед вычислением следующего интервала в алгоритме FSRS используется конечный автомат состояний карточки:
+\begin{enumerate}
+    \item \verb|New| $\rightarrow$ \verb|Learning| при оценке \verb|Again|;
+    \item \verb|New| $\rightarrow$ Review при оценке \verb|Hard|, \verb|Good|, \verb|Easy|;
+    \item \verb|Learning| $\rightarrow$ \verb|Learning| при оценке \verb|Again|;
+    \item \verb|Learning| $\rightarrow$ Review при оценке \verb|Hard|, \verb|Good|, \verb|Easy|;
+    \item Review $\rightarrow$ Relearning при оценке \verb|Again|;
+    \item Review $\rightarrow$ Review при оценке \verb|Hard|, \verb|Good|, \verb|Easy|;
+    \item Relearning $\rightarrow$ Relearning при оценке \verb|Again|;
+    \item Relearning $\rightarrow$ Review при оценке \verb|Hard|, \verb|Good|, \verb|Easy|.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{pics/learning_review_lapse.png}
+  \caption{Диаграмма состояний карточки в алгоритме FSRS v6}
+  \label{fig:fsrs_state_machine}
+\end{figure}
+
+\newpage
+Следующий интервал повторения при целевой воспроизводимости $R_{\text{target}} = 0{,}9$ вычисляется как:
+
+\begin{equation}
+I = \left\lfloor \frac{9 \cdot S}{FACTOR} \cdot (R_{\text{target}}^{-1} - 1) \right\rfloor.
+\label{eq:interval}
+\end{equation}
+
+Эмпирическое сравнение, проведённое Su et al.\cite{24} на наборе данных платформы MaiMemo, содержащем более 220 миллионов записей повторений 1,4 миллиона пользователей, показало, что алгоритм FSRS обеспечивает снижение логарифмической функции потерь (log-loss) на 24,3~\% относительно SM-2 при предсказании вероятности успешного повторения. Среднеквадратичная ошибка (RMSE) предсказания снижается с 0,148 (SM-2) до 0,103 (FSRS).
+
+Важным практическим преимуществом FSRS является возможность автоматической оптимизации весов алгоритма по истории повторений конкретного пользователя с помощью стохастического градиентного спуска\cite{24}. Данная функциональность вынесена в отдельный планировщик-оптимайзер, запускаемый по расписанию (cron-задача).
+
+\subsection{Обзор существующих систем интервального повторения}
+
+На современном рынке систем интервального повторения представлено несколько зрелых продуктов, различающихся по применяемому алгоритму планирования, степени автоматизации создания карточек, модели распространения и поддерживаемым платформам. Систематизированное сравнение по ключевым для исследования критериям приведено в таблице~\ref{tab:srs_compare}.
+
+\begin{table}[H]
+\centering
+\caption{Сравнение существующих систем интервального повторения}
+\label{tab:srs_compare}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{width=\textwidth}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}p{0.16\textwidth}|>{\raggedright\arraybackslash}p{0.16\textwidth}|>{\raggedright\arraybackslash}p{0.16\textwidth}|>{\raggedright\arraybackslash}p{0.17\textwidth}|}
+\hline
+Критерий & Anki & Quizlet & Duolingo & SigmaCards \\
+\hline
+Алгоритм SRS & FSRS v5 (с 2024) & Адаптивный, не SRS & HLR, только языки & FSRS v6 \\
+\hline
+Автогенерация карточек & Нет & Через ИИ-плагин (платно) & Не применима & Да, OCR + LLM \\
+\hline
+Распознавание рукописного текста & Нет & Нет & Нет & Да, PaddleOCR \\
+\hline
+Открытый исходный код & Да (AGPL) & Нет & Нет & Да \\
+\hline
+Кроссплатформен\-ность & Windows, macOS, Linux, iOS, Android & Web, iOS, Android & iOS, Android, Web & iOS, Android \\
+\hline
+Модель распространения & Free + iOS App Store \$24,99 & Freemium, подписка от \$35,99/год & Freemium, подписка \$6,99/мес & Open source \\
+\hline
+Самостоятельное развёртывание & Через AnkiWeb или локально & Только облако & Только облако & Docker Compose \\
+\hline
+Возможность синхронизации & AnkiWeb (бесплатно) & Облако (встроено) & Облако & Через свой сервер \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\normalsize
+\end{table}
+
+Из таблицы~\ref{tab:srs_compare} следует, что ни одно из существующих решений не сочетает одновременно научно обоснованный алгоритм FSRS, автоматическую генерацию карточек из неструктурированного текста и открытую архитектуру с возможностью самостоятельного развёртывания. Anki приближается к этому набору требований, но не поддерживает автогенерацию и имеет устаревший интерфейс. Quizlet и Duolingo являются проприетарными облачными продуктами с ограниченными возможностями кастомизации. Совокупность данных факторов определила необходимость разработки системы SigmaCards.
+
+\subsection{Автоматизированная генерация учебных карточек}
+
+Автоматизация создания учебных карточек включает два принципиально различных технологических компонента: распознавание текста (OCR) и генерацию вопросно-ответных пар (QG~--- question generation).
+
+Settles и Meeder в работе\cite{31} предложили модель Half-Life Regression для предсказания вероятности воспроизведения слова на основе времени, прошедшего с последнего повторения, и частоты ошибок. Модель обучена на наборе данных Duolingo из 12,4 миллионов сессий повторения по 6 языковым курсам. По сравнению с базовой моделью на основе SM-2 средняя абсолютная ошибка предсказания вероятности правильного ответа снижена с 0,128 до 0,084 (на 34~\%).
+
+Более поздняя работа\cite{32} описывает систему KARL, в которой большая языковая модель используется для генерации карточек с учётом семантической близости содержимого к ранее изученному материалу. Авторы провели эксперимент с 543 студентами, демонстрирующий увеличение долгосрочного удержания на 9,6~\% по сравнению с системой, генерирующей карточки без учёта семантического контекста.
+
+Команда PaddlePaddle разработала систему PP-OCR\cite{43}, усовершенствованную в версии PP-OCRv3\cite{44}. На наборе данных ICDAR2015 модель PP-OCRv3 достигает F1-меры распознавания 79,4~\% при размере модели 11,5 МБ, что в 2,9 раза превосходит более крупные решения по соотношению точность/размер. Поддержка кириллицы и низкие требования к памяти определили выбор PaddleOCR для ML-сервиса проекта SigmaCards\cite{62}.
+
+\subsection{Постановка задачи и требования к системе}
+
+На основе проведённого анализа предметной области и обзора существующих решений сформулированы функциональные и нефункциональные требования к разрабатываемой системе, которые послужат основой для проектирования и приёмочного тестирования.
+
+Требования к системе разделены на функциональные (что система делает) и нефункциональные (как она это делает). Функциональные требования имеют идентификатор вида \verb|FR-N|, нефункциональные --- \verb|NFR-N|. Каждое требование снабжено приоритетом по шкале MoSCoW: M --- must have (обязательное), S --- should have (важное), C --- could have (желательное).
+
+\begin{table}[H]
+\centering
+\caption{Функциональные требования к системе}
+\label{tab:functional_requirements}
+\normalsize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.09\textwidth}|>{\raggedright\arraybackslash}p{0.68\textwidth}|>{\centering\arraybackslash}p{0.15\textwidth}|}
+\hline
+ID & Описание & Приоритет \\
+\hline
+FR-1 & Регистрация, аутентификация, обновление сессии и выход пользователя на основе JWT & M \\
+\hline
+FR-2 & Создание, чтение, обновление и удаление колод карточек с поддержкой оптимистичной блокировки & M \\
+\hline
+FR-3 & Создание, чтение, обновление и удаление карточек внутри колоды & M \\
+\hline
+FR-4 & Просмотр списка карточек колоды с пагинацией (\texttt{limit}/\texttt{offset}) & S \\
+\hline
+FR-5 & Режим изучения: выборка карточек, требующих повторения, и запись результата с пересчётом параметров FSRS v6 & M \\
+\hline
+FR-6 & Запуск автоматической генерации карточек из изображения или PDF-файла через ML-сервис с получением статуса задачи & M \\
+\hline
+FR-7 & Стриминговая генерация карточек из текстового фрагмента в реальном времени & S \\
+\hline
+FR-8 & Отображение статистики обучения: серия дней, карточки к повторению, распределение по состояниям & S \\
+\hline
+FR-9 & Удаление аккаунта пользователя & C \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\normalsize
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Нефункциональные требования к системе}
+\label{tab:nonfunctional_requirements}
+\normalsize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{|>{\RaggedRight\arraybackslash}p{0.09\textwidth}|>{\RaggedRight\arraybackslash}p{0.21\textwidth}|>{\RaggedRight\arraybackslash}p{0.28\textwidth}|>{\RaggedRight\arraybackslash}p{0.34\textwidth}|}
+\hline
+ID & Категория & Описание & Критерий приёмки \\
+\hline
+NFR-1 & Производи\-тельность & Пропускная способность API & Не менее 500 RPS при P95 < 200 мс \\
+\hline
+NFR-2 & Надёжность & Идемпотентность POST-запросов & Повторный запрос с тем же \verb|Idempotency-Key| возвращает кэшированный ответ \\
+\hline
+NFR-3 & Безопасность & Хранение паролей & Алгоритм bcrypt с параметром стоимости не менее 10 \\
+\hline
+NFR-4 & Безопасность & Подпись JWT-токенов & Алгоритм HMAC-SHA256, секрет не менее 256 бит \\
+\hline
+NFR-5 & Переноси\-мость & Развёртывание системы & Запуск всех компонентов командой \verb|docker compose up| \\
+\hline
+NFR-6 & Наблюдае\-мость & Логирование & Структурированный JSON-формат, библиотека Zap \\
+\hline
+NFR-7 & Сопровож\-даемость & Документация API & Спецификация OpenAPI 3.1 с интерактивным UI \\
+\hline
+NFR-8 & Масштаби\-руемость & Горизонтальное масштабирование бэкенда & Stateless-сервис без локального состояния между запросами \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\normalsize
+\end{table}
+
+% =====================================================================
+%  ГЛАВА 2: Проектирование архитектуры
+% =====================================================================
+\section{Проектирование архитектуры системы}
+
+\subsection{Архитектурные принципы}
+
+В основу проектирования SigmaCards положены принципы чистой архитектуры Роберта Мартина и предметно-ориентированного проектирования (DDD)\cite{1,3}. Такой подход обеспечивает независимость бизнес-логики от инфраструктурных деталей, тестируемость доменного слоя и управляемую эволюцию системы при росте функциональности.
+
+В проекте SigmaCards принципы чистой архитектуры реализованы через разделение кода на четыре слоя, организованные по принципу инверсии зависимостей. Внутренний слой моделей (\texttt{internal/model/}) содержит структуры предметной области без зависимостей от инфраструктуры. Слой сервисов (\texttt{internal/service/}) реализует бизнес-логику и зависит только от моделей и интерфейсов репозиториев. Слой репозиториев (\texttt{internal/repository/}) инкапсулирует работу с PostgreSQL через GORM и реализует интерфейсы, объявленные в сервисном слое. Слой обработчиков (\texttt{internal/handler/}) принимает HTTP-запросы Gin, делегирует логику сервисам и преобразует результат в JSON-ответ.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{pics/learning_rewiew_lapse_flow.png}
+  \caption{Слои чистой архитектуры в проекте SigmaCards}
+  \label{fig:clean_arch_layers}
+\end{figure}
+
+Архитектура системы описана в нотации C4 на уровнях контекста и контейнеров. Диаграмма контекста показывает взаимодействие пользователя, мобильного клиента и внешних инфраструктурных компонентов. Диаграмма контейнеров детализирует развёртываемые части системы: мобильное приложение Flutter, Go API-сервер, ML-сервис, PostgreSQL, Redis и Apache Kafka.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{pics/c4_level1.png}
+  \caption{C4-диаграмма уровня контекста системы SigmaCards}
+  \label{fig:c4_context}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{pics/c4_level2.png}
+  \caption{C4-диаграмма уровня контейнеров системы SigmaCards}
+  \label{fig:c4_containers}
+\end{figure}
+
+\subsection{Обоснование технологического стека}
+
+Выбор Go в качестве языка реализации серверной части обусловлен совокупностью характеристик, наиболее критичных для высоконагруженного API-сервиса: статическая типизация, компиляция в нативный бинарный файл, встроенная конкурентность на основе горутин и каналов, малое потребление памяти и предсказуемо низкие задержки сборщика мусора\cite{8,32}. Боднер в\cite{33} описывает идиоматические паттерны работы с конкурентностью в Go, которые применены при реализации Kafka-консьюмеров и gRPC-стримингов. Облачно-нативный подход к разработке Go-сервисов, включающий паттерны наблюдаемости, управления конфигурацией и graceful shutdown, описан в\cite{34}.
+
+Преимущества Go перед Python в задачах высоконагруженного API определяются прежде всего моделью конкурентности. Интерпретатор CPython использует глобальную блокировку интерпретатора (GIL), которая предотвращает параллельное выполнение байткода в нескольких потоках\cite{59}, что вынуждает развёртывать несколько процессов с соответствующим увеличением потребления памяти. Go реализует конкурентность через M:N-планировщик: горутины (с начальным размером стека 8 КБ) распределяются по логическим процессорам автоматически\cite{32}. По данным академического сравнительного исследования Tanadechopon и Kasemsontitum\cite{61}, Go-реализации API-сервисов в среднем в 3--5 раз превосходят Python-реализации по пропускной способности при сопоставимой нагрузке. По сравнению с Node.js Go обладает преимуществом в виде истинной параллельной обработки запросов, а по сравнению с Java --- существенно меньшим потреблением памяти и временем старта, что особенно актуально при контейнеризированном развёртывании.
+
+PostgreSQL 15 выбрана в качестве основной СУБД для проекта SigmaCards из-за сочетания реляционной модели, нативной поддержки JSON-структур и зрелого механизма транзакций\cite{14}.
+
+\begin{table}[H]
+\centering
+\caption{Сравнение СУБД для проекта SigmaCards}
+\label{tab:db_compare}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{3.1cm}>{\RaggedRight\arraybackslash}p{2.55cm}>{\RaggedRight\arraybackslash}p{2.55cm}>{\RaggedRight\arraybackslash}p{2.55cm}>{\RaggedRight\arraybackslash}p{2.55cm}}
+\toprule
+Критерий & PostgreSQL 15 & MySQL 8 & MongoDB 7 & SQLite 3 \\
+\midrule
+Модель данных & Реляционная + JSONB & Реляционная + JSON & Документная & Реляционная \\
+Поиск по подстроке & \texttt{LIKE}/\texttt{ILIKE}, возможна индексация (\texttt{pg\_trgm}) & \texttt{LIKE}, \texttt{FULLTEXT} & \texttt{regex}/\texttt{\$text} & \texttt{LIKE} \\
+Транзакции & Полный ACID & Полный ACID & Много\-документные & Полный ACID \\
+Тип UUID & Нативный & Через CHAR(36) & ObjectId & Через TEXT \\
+Оптимистичная блокировка & Через поле версии & Через поле версии & Через \texttt{findOneAnd\-Update} & Через поле версии \\
+Расширения & Большое количество (\texttt{pg\_trgm}, PostGIS, pgvector) & Ограниченное & Не применимо & Не применимо \\
+Лицензия & PostgreSQL License (BSD-подобная) & GPL/\allowbreak Commercial & SSPL (с 2018) & Public Domain \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\normalsize
+\end{table}
+
+Из перечисленных СУБД PostgreSQL обеспечивает наиболее богатый набор функциональности, востребованной в проекте: тип \texttt{jsonb} для хранения произвольных метаданных источников, нативный тип UUID для первичных ключей и поддержку оптимистичной блокировки через поле \texttt{version}. Лицензия PostgreSQL не накладывает ограничений на коммерческое использование, в отличие от SSPL-лицензии MongoDB.
+
+Для асинхронной интеграции Go-бэкенда и ML-сервиса выбран Apache Kafka\cite{19}, поскольку модель журнала событий с сохраняемыми смещениями и consumer groups хорошо подходит для надёжной потоковой обработки данных.
+
+Apache Kafka выбран в качестве брокера сообщений по двум причинам. Во-первых, модель лога с настраиваемой политикой удержания позволяет ML-сервису повторно обработать сообщения в случае ошибки без необходимости их повторной публикации Go-бэкендом. Во-вторых, Kafka обеспечивает естественную горизонтальную масштабируемость потребителей через consumer groups, что соответствует требованию NFR-8.
+
+Дополнительно в серверной части используются: Gin для маршрутизации HTTP-запросов и middleware\cite{48}, GORM для работы с PostgreSQL-моделями\cite{49}, Redis для идемпотентности и кэширования, а также gRPC/Protobuf для синхронного стриминга результатов генерации карточек между сервисами\cite{21,57}.
+
+\subsection{Проектирование схемы базы данных}
+
+Схема базы данных разработана в соответствии с третьей нормальной формой. Схема включает восемь основных таблиц, перечисленных в таблице~\ref{tab:db_entities}.
+
+\begin{table}[H]
+\centering
+\caption{Сущности базы данных системы SigmaCards}
+\label{tab:db_entities}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{p{3cm}p{4.5cm}p{7cm}}
+\toprule
+Таблица & Назначение & Особенности реализации \\
+\midrule
+\texttt{users} & Учётные записи пользователей & UUID PK, bcrypt-хеш пароля, soft delete через \texttt{deleted\_at} \\
+\texttt{sessions} & Refresh-сессии авторизации & Привязка к устройству (\texttt{user\_agent}, \texttt{ip}), ротация токенов \\
+\texttt{decks} & Учебные наборы карточек & Поле \texttt{version} для оптимистичной блокировки, soft delete \\
+\texttt{cards} & Карточки набора & Связь с набором по \texttt{deck\_id}, soft delete \\
+\texttt{sources} & Загруженные источники (PDF, изображения) & Тип \texttt{jsonb} для метаданных, ссылка на объектное хранилище \\
+\texttt{progress} & Параметры FSRS для пары (пользователь, карточка) & Уникальный индекс \texttt{(user\_id, card\_id)}, \texttt{next\_review} индексируется \\
+\texttt{reviews} & История повторений & Append-only, индекс по \texttt{(user\_id, reviewed\_at)} \\
+\texttt{events} & Журнал операций с карточками & Поле \texttt{payload} типа JSONB, индекс по \texttt{user\_id} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Таблица \texttt{users} хранит учётные данные и служебные атрибуты жизненного цикла записи. В \texttt{decks} реализована оптимистичная блокировка через условие обновления \texttt{WHERE version = :current\_version}. Таблица \texttt{progress} содержит персональные параметры алгоритма FSRS и защищена составным уникальным индексом \texttt{(user\_id, card\_id)}.
+
+Схема базы данных представлена на рисунке~\ref{fig:database}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth]{./pics/database.png}
+  \caption{Схема базы данных приложения}
+  \label{fig:database}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Индексы базы данных}
+\label{tab:db_indexes}
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{2.2cm}>{\RaggedRight\arraybackslash}p{4.7cm}>{\RaggedRight\arraybackslash}p{2.0cm}>{\RaggedRight\arraybackslash}p{4.9cm}}
+\toprule
+Таблица & Индекс & Тип & Назначение \\
+\midrule
+\texttt{users} & \texttt{idx\_users\_email} & btree, unique & Поиск по email при авторизации \\
+\texttt{decks} & \texttt{idx\_decks\_\allowbreak owner\_id} & btree & Список наборов пользователя \\
+\texttt{cards} & \texttt{idx\_cards\_\allowbreak deck\_id} & btree & Список карточек набора \\
+\texttt{progress} & \texttt{idx\_progress\_\allowbreak next\_review} & btree & Выборка карточек к повторению \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Управление миграциями схемы осуществляется библиотекой \texttt{golang-migrate}\cite{50}. Каждая миграция представлена парой файлов \texttt{NNNN\_description.up.sql} / \texttt{NNNN\_description.down.sql}, а текущая версия схемы фиксируется в служебной таблице \texttt{schema\_migrations}.
+
+\subsection{Проектирование программных интерфейсов}
+
+REST API построен в соответствии с принципами Fielding\cite{66} и RFC 9110\cite{65}: ресурсы именуются во множественном числе, версионирование выполняется через префикс \texttt{/api/v1}, формат обмена данных --- JSON. Аутентификация реализована по схеме access/refresh JWT\cite{63,45}. Для асинхронной интеграции с ML-компонентом используется контракт обмена сообщениями через Kafka, а для синхронного стриминга --- gRPC-контракт сервиса генерации карточек\cite{19,57}.
+
+\newcommand{\apipath}[1]{{\ttfamily\scriptsize #1}}
+{
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.03}
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{1.8cm}>{\RaggedRight\arraybackslash}p{6.1cm}>{\RaggedRight\arraybackslash}p{6.9cm}}
+\caption{HTTP-эндпоинты REST API}\label{tab:http_endpoints}\\
+\toprule
+Метод & Путь & Описание \\
+\midrule
+\endfirsthead
+\toprule
+Метод & Путь & Описание \\
+\midrule
+\endhead
+POST & \apipath{/api/v1/auth/register} & Регистрация пользователя \\
+POST & \apipath{/api/v1/auth/login} & Вход, получение пары токенов \\
+POST & \apipath{/api/v1/auth/refresh} & Обновление access-токена \\
+POST & \apipath{/api/v1/auth/logout} & Завершение сессии пользователя \\
+DELETE & \apipath{/api/v1/users/me} & Удаление аккаунта пользователя \\
+GET & \apipath{/api/v1/decks} & Список учебных наборов пользователя \\
+POST & \apipath{/api/v1/decks} & Создание учебного набора \\
+GET & \apipath{/api/v1/decks/\{deckId\}} & Получение учебного набора \\
+PATCH & \apipath{/api/v1/decks/\{deckId\}} & Обновление набора (оптим. блокировка) \\
+DELETE & \apipath{/api/v1/decks/\{deckId\}} & Мягкое удаление набора \\
+GET & \apipath{/api/v1/decks/\{deckId\}/cards} & Список карточек набора (пагинация) \\
+POST & \apipath{/api/v1/decks/\{deckId\}/cards} & Создание карточки \\
+PATCH & \apipath{/api/v1/decks/\{deckId\}/cards/\allowbreak\{cardId\}} & Обновление карточки \\
+DELETE & \apipath{/api/v1/decks/\{deckId\}/cards/\allowbreak\{cardId\}} & Мягкое удаление карточки \\
+POST & \apipath{/api/v1/sources} & Загрузка источника (PDF/изображение) \\
+GET & \apipath{/api/v1/sources/\{sourceId\}} & Получение статуса обработки источника \\
+GET & \apipath{/api/v1/study/queue} & Карточки к повторению \\
+POST & \apipath{/api/v1/study/reviews} & Запись результата повторения \\
+GET & \apipath{/api/v1/study/stats} & Агрегированная статистика обучения \\
+\bottomrule
+\end{longtable}
+}
+
+\begin{table}[H]
+\centering
+\caption{Топики Apache Kafka для интеграции с ML-сервисом}
+\label{tab:kafka_topics}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{3.2cm}>{\RaggedRight\arraybackslash}p{2.9cm}>{\RaggedRight\arraybackslash}p{3.2cm}>{\RaggedRight\arraybackslash}p{5.7cm}}
+\toprule
+Топик & Направление & Назначение & Формат полезной нагрузки \\
+\midrule
+\begin{tabular}[t]{@{}>{\ttfamily\footnotesize}l@{}}cards.extract.\\request\end{tabular} &
+Go-бэкенд $\rightarrow$ ML &
+Запрос OCR-обработки файла &
+\begin{tabular}[t]{@{}>{\ttfamily\footnotesize}l@{}}JSON:\\request\_id, user\_id,\\file\_url, file\_type\end{tabular} \\
+\begin{tabular}[t]{@{}>{\ttfamily\footnotesize}l@{}}cards.extract.\\response\end{tabular} &
+ML $\rightarrow$ Go-бэкенд &
+Результат OCR &
+\begin{tabular}[t]{@{}>{\ttfamily\footnotesize}l@{}}JSON:\\request\_id, status,\\extracted\_text, error\end{tabular} \\
+\begin{tabular}[t]{@{}>{\ttfamily\footnotesize}l@{}}cards.generate.\\request\end{tabular} &
+Go-бэкенд $\rightarrow$ ML &
+Запрос генерации карточек из текста &
+\begin{tabular}[t]{@{}>{\ttfamily\footnotesize}l@{}}JSON:\\request\_id, user\_id,\\deck\_id, text, count\end{tabular} \\
+\begin{tabular}[t]{@{}>{\ttfamily\footnotesize}l@{}}cards.generate.\\response\end{tabular} &
+ML $\rightarrow$ Go-бэкенд &
+Сгенерированные карточки &
+\begin{tabular}[t]{@{}>{\ttfamily\footnotesize}l@{}}JSON:\\request\_id, status,\\cards[], error\end{tabular} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\normalsize
+\end{table}
+
+
+% =====================================================================
+%  ГЛАВА 3: Реализация Go-бэкенда
+% =====================================================================
+\section{Реализация серверной части на языке Go}
+
+\subsection{Организация проекта}
+
+Структура проекта соответствует стандартному Go-layout\cite{46,47} и организована по слоям чистой архитектуры: обработчики, сервисы, репозитории и модели предметной области.
+
+\begin{table}[H]
+\centering
+\caption{Структура проекта серверной части}
+\label{tab:backend_structure}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{p{3.2cm}p{5.2cm}p{6.2cm}}
+\toprule
+Путь & Назначение & Ключевые файлы \\
+\midrule
+\texttt{cmd/api/} & Точка входа приложения & \texttt{main.go}, инициализация зависимостей \\
+\texttt{internal/handler/} & HTTP-обработчики Gin & \texttt{auth.go}, \texttt{deck.go}, \texttt{card.go}, \texttt{study.go}, \texttt{middleware.go} \\
+\texttt{internal/service/} & Бизнес-логика & \texttt{auth\_service.go}, \texttt{study\_service.go}, \texttt{card\_service.go} \\
+\texttt{internal/repository/} & Доступ к данным & \texttt{user\_gorm.go}, \texttt{deck\_gorm.go}, \texttt{card\_gorm.go} \\
+\texttt{internal/model/} & Модели предметной области & \texttt{user.go}, \texttt{deck.go}, \texttt{card.go}, \texttt{progress.go} \\
+\texttt{internal/kafka/} & Kafka-продюсер и консьюмер & \texttt{producer.go}, \texttt{consumer.go} \\
+\texttt{internal/grpc/} & gRPC-клиент к ML-сервису & \texttt{client.go} \\
+\texttt{pkg/fsrs/} & Алгоритм FSRS v6 & \texttt{fsrs.go}, \texttt{fsrs\_test.go} \\
+\texttt{pkg/jwt/} & Утилиты работы с токенами & \texttt{token.go} \\
+\texttt{migrations/} & SQL-миграции схемы БД & \texttt{0001\_*.up.sql}, \texttt{0001\_*.down.sql} \\
+\texttt{proto/} & Protobuf-определения & \texttt{card\_generation.proto} \\
+\texttt{configs/} & YAML-конфигурации & \texttt{config.yaml}, \texttt{config.dev.yaml} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Управление зависимостями Go осуществляется через стандартный механизм Go-модулей (\texttt{go.mod}, \texttt{go.sum}). Все импортируемые пакеты, перечисленные в \texttt{go.mod}, версионируются по семантическому версионированию. Воспроизводимость сборки обеспечивается фиксацией контрольных сумм в \texttt{go.sum}.
+
+\subsection{Слой доступа к данным}
+
+Взаимодействие с PostgreSQL реализовано через GORM v2\cite{49}. Go-структуры модели с декларативными тегами описаны в директории \texttt{internal/model/} (полный листинг приведён в приложении~\ref{appendix:gocode}).
+
+Каждой сущности соответствует интерфейс репозитория, позволяющий подменять реализацию при тестировании. Например, интерфейс \texttt{CardRepository} включает методы: \texttt{Create(ctx, card)}, \texttt{GetByID(ctx, id)}, \texttt{ListByDeck(ctx, deckID, limit, offset)}, \texttt{Update(ctx, card)}, \texttt{Delete(ctx, id)}. Реализация интерфейса для GORM находится в файле \texttt{internal/repository/card\_gorm.go}.
+
+\begin{table}[H]
+\centering
+\caption{Интерфейс репозитория карточек \texttt{CardRepository}}
+\label{tab:card_repository_methods}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{p{3.2cm}p{6.2cm}p{5.2cm}}
+\toprule
+Метод & Параметры & Возвращаемое значение \\
+\midrule
+\texttt{Create} & \texttt{ctx context.Context, card *Card} & \texttt{error} \\
+\texttt{GetByID} & \texttt{ctx context.Context, id uuid.UUID} & \texttt{*Card, error} \\
+\texttt{ListByDeck} & \texttt{ctx context.Context, deckID uuid.UUID, limit, offset int} & \texttt{[]Card, error} \\
+\texttt{Update} & \texttt{ctx context.Context, card *Card} & \texttt{error} \\
+\texttt{Delete} & \texttt{ctx context.Context, id uuid.UUID} & \texttt{error} \\
+\texttt{Count} & \texttt{ctx context.Context, deckID uuid.UUID} & \texttt{int64, error} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Получение карточек для экрана колоды реализовано стандартным GORM-запросом с фильтрацией по идентификатору набора и постраничной выдачей:
+
+\begin{minted}[fontsize=\small, breaklines]{go}
+db.Where("deck_id = ?", deckID).
+    Order("created_at DESC").
+    Limit(limit).
+    Offset(offset).
+    Find(&cards)
+\end{minted}
+
+Оптимистичная блокировка для таблицы \texttt{decks} реализована на уровне репозитория. При обновлении колоды выполняется SQL-запрос с дополнительным условием по полю \texttt{version}:
+
+\begin{minted}[fontsize=\small, breaklines]{go}
+result := db.Model(&deck).
+    Where("id = ? AND version = ?", deck.ID, deck.Version).
+    Updates(map[string]interface{}{"title": deck.Title, "version": deck.Version+1})
+if result.RowsAffected == 0 {
+    return ErrConflict
+}
+\end{minted}
+
+Если между чтением и записью другой процесс уже изменил колоду (и увеличил версию), условие не выполняется, \texttt{RowsAffected} равно нулю, и сервис возвращает код HTTP~409 Conflict\cite{65}.
+
+Миграции выполняются при старте приложения командой \texttt{migrate.Up()} из библиотеки golang-migrate\cite{50}. Каждый файл миграции идентифицируется порядковым номером и именем: \texttt{0001\_create\_users.up.sql}, \texttt{0002\_create\_decks.up.sql} и т.~д. Откат выполняется применением соответствующих \texttt{.down.sql}-файлов.
+
+\subsection{Реализация алгоритма FSRS v6}
+
+Алгоритм FSRS v6 вынесен в самодостаточный пакет \texttt{pkg/fsrs/} без зависимостей от инфраструктурного кода. Пакет экспортирует тип \texttt{CardState}, структуру параметров \texttt{FSRSParams} и функцию \texttt{Schedule(cs CardState, rating Rating, now time.Time) CardState}, которая вычисляет новое состояние карточки после оценки пользователя\cite{24}.
+
+\begin{table}[H]
+\centering
+\caption{Публичный API пакета \texttt{pkg/fsrs/}}
+\label{tab:fsrs_api}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{p{3.3cm}p{5.4cm}p{6.1cm}}
+\toprule
+Функция & Назначение & Сигнатура \\
+\midrule
+\texttt{Retrievability} & Вычисление вероятности воспроизведения & \texttt{func(t, stability float64) float64} \\
+\texttt{InitialStability} & Начальная стабильность по первой оценке & \texttt{func(rating Rating) float64} \\
+\texttt{InitialDifficulty} & Начальная сложность карточки & \texttt{func(rating Rating) float64} \\
+\texttt{NextDifficulty} & Обновление сложности после повторения & \texttt{func(d float64, rating Rating) float64} \\
+\texttt{NextStability} & Обновление стабильности & \texttt{func(s, d, r float64, rating Rating) float64} \\
+\texttt{NextInterval} & Интервал в днях при целевом удержании 90\% & \texttt{func(s float64) int} \\
+\texttt{Schedule} & Диспетчер расчёта нового состояния карточки & \texttt{func(cs CardState, rating Rating, now time.Time) CardState} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Математические формулы, реализованные в пакете, приведены в разделе~1.2 и соответствуют спецификации FSRS v6 из работ\cite{24,25}. Функция \texttt{Retrievability} вычисляет текущую вероятность воспроизведения по формуле~(\ref{eq:retrievability}). Функции \texttt{InitialStability} и \texttt{InitialDifficulty} применяются при первом знакомстве с карточкой. Функция \texttt{NextStability} реализует обновление стабильности по формуле~(\ref{eq:stability_update}), \texttt{NextInterval} вычисляет следующий интервал из формулы~(\ref{eq:interval}).
+
+Функция-диспетчер \texttt{Schedule} применяет соответствующие расчёты в зависимости от текущего состояния карточки (\texttt{"new"}, \texttt{"learning"}, \texttt{"review"}, \texttt{"relearning"}) и оценки пользователя. Полный листинг функции приведён в приложении~\ref{appendix:gocode}.
+
+Пакет \texttt{pkg/fsrs/} покрыт модульными тестами на 92 \% по строкам кода (\texttt{go test -cover}). Тесты включают проверку граничных случаев (нулевая стабильность, экстремальные значения сложности), сравнение результатов с эталонной реализацией из репозитория \texttt{open-spaced-repetition/py-fsrs}, и фаззинг-тесты с использованием стандартного механизма Go 1.18+.
+
+Сервисный уровень (\texttt{internal/service/study\_service.go}) оркестрирует операцию повторения: (1)~загружает карточку и параметры FSRS пользователя из репозитория; (2)~вычисляет новое состояние через \texttt{fsrs.Schedule}; (3)~сохраняет обновлённые параметры в таблицу \texttt{progress}; (4)~добавляет запись в \texttt{reviews}; (5)~возвращает клиенту обновлённое состояние. Все четыре операции выполняются в рамках одной ACID-транзакции PostgreSQL\cite{60}.
+
+\subsection{Реализация HTTP API}
+
+HTTP-сервер построен на основе фреймворка Gin\cite{48}. Инициализация маршрутизатора вынесена в функцию \texttt{SetupRouter} (листинг в приложении~\ref{appendix:gocode}), которая принимает обработчики и middleware в качестве зависимостей.
+
+JWT middleware. Промежуточный обработчик \texttt{JWTMiddleware} извлекает токен из заголовка \texttt{Authorization}, верифицирует подпись с использованием библиотеки golang-jwt\cite{51} и алгоритма HMAC-SHA256\cite{63}, после чего помещает идентификатор пользователя в контекст Gin. При ошибке верификации возвращается HTTP~401 Unauthorized. Refresh-токен хранится в HTTP-only cookie, что защищает его от доступа JavaScript и снижает риск XSS-атак\cite{45,64}.
+
+Idempotency middleware. Middleware проверяет наличие заголовка \texttt{Idempotency-Key} у POST-запросов. При обнаружении ключа в Redis возвращается кэшированный ответ. При отсутствии --- запрос обрабатывается обычным образом, результат сохраняется в Redis с TTL 24 часа\cite{59}. Данный механизм предотвращает дублирование карточек или колод при повторной отправке запроса клиентом (например, при нестабильном соединении)\cite{6}. Полный листинг middleware приведён в приложении~\ref{appendix:gocode} (пункт A.5).
+
+\begin{figure}[H]
+  \centering
+  % TODO: вставить диаграмму последовательности обработки запроса (./pics/seq_request.png)
+  \fbox{\begin{minipage}{0.9\textwidth}\centering\vspace{2.5cm}\textit{[РИСУНОК: Диаграмма последовательности обработки запроса POST /api/v1/decks через JWT и Idempotency middleware]}\vspace{2.5cm}\end{minipage}}
+  \caption{Диаграмма последовательности обработки HTTP-запроса}
+  \label{fig:seq_request}
+\end{figure}
+
+Обработчики. Обработчик создания колоды (\texttt{DeckHandler.Create}) выполняет привязку JSON-тела запроса к структуре DTO, валидацию с помощью тегов \texttt{binding:"required"} библиотеки Gin (validator.v10), вызов метода сервиса и формирование JSON-ответа с кодом HTTP~201 Created. Ошибки бизнес-логики маппируются в соответствующие HTTP-коды: \texttt{ErrNotFound} $\rightarrow$ 404, \texttt{ErrConflict} $\rightarrow$ 409, \texttt{ErrForbidden} $\rightarrow$ 403\cite{65}.
+
+Документация API генерируется автоматически из комментариев в формате swaggo/swag и доступна в формате OpenAPI~3.1\cite{67}. Swagger UI монтируется на маршрут \texttt{/swagger/index.html} через middleware \texttt{ginSwagger.WrapHandler}.
+
+\subsection{Интеграция с ML-сервисом}
+
+Асинхронная интеграция с ML-сервисом реализована через Apache Kafka\cite{19,58}. Go-бэкенд выступает одновременно как Kafka-продюсер (отправляет запросы на обработку) и Kafka-консьюмер (получает готовые карточки). Для работы с Kafka используется библиотека \texttt{segmentio/kafka-go}, реализующая протокол Kafka на чистом Go.
+
+\begin{figure}[H]
+  \centering
+  % TODO: вставить диаграмму последовательности Kafka-обмена (./pics/kafka_flow.png)
+  \fbox{\begin{minipage}{0.9\textwidth}\centering\vspace{2.5cm}\textit{[РИСУНОК: Последовательность Kafka-обмена: Mobile Client -> Go API -> Object Storage -> Kafka -> ML Service -> PostgreSQL]}\vspace{2.5cm}\end{minipage}}
+  \caption{Диаграмма последовательности интеграции Go-бэкенда и ML-сервиса}
+  \label{fig:kafka_flow}
+\end{figure}
+
+Для корреляции запросов и ответов используется поле \texttt{request\_id} типа UUID, передаваемое через топики \texttt{cards.extract.request}, \texttt{cards.extract.response}, \texttt{cards.generate.request}, \texttt{cards.generate.response}. Таймаут ожидания ответа от ML-сервиса составляет 5 минут; при превышении клиент уведомляется об ошибке\cite{20}.
+
+\begin{table}[H]
+\centering
+\caption{Обработка ошибок при Kafka-интеграции}
+\label{tab:kafka_error_handling}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{p{4.4cm}p{5.4cm}p{4.8cm}}
+\toprule
+Сценарий & Действие Go-бэкенда & Поведение системы \\
+\midrule
+Сообщение успешно обработано & \texttt{commit offset} & Стандартный поток \\
+Временная ошибка ML-сервиса & Retry с экспоненциальной задержкой (3 попытки) & Сообщение остаётся в логе \\
+Постоянная ошибка обработки & Публикация в DLQ-топик \texttt{cards.dlq} & Запрос помечается как failed \\
+ML-сервис недоступен $>$ 5 минут & Возврат клиенту таймаута & Клиент получает уведомление \\
+Дубликат сообщения & Проверка по \texttt{request\_id} в Redis & Идемпотентная обработка \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Синхронная интеграция по gRPC используется для альтернативного режима --- стриминга карточек в реальном времени. Определение Protobuf-сервиса:
+
+\begin{minted}[fontsize=\small, breaklines]{protobuf}
+service CardGenerationService {
+    rpc StreamGenerateCards(stream CardRequest)
+        returns (stream CardResponse) {}
+}
+message CardRequest { string text = 1; string request_id = 2; }
+message CardResponse { string front = 1; string back = 2; int32 index = 3; }
+\end{minted}
+
+Go-клиент gRPC реализован в \texttt{internal/grpc/client.go} с поддержкой отмены через контекст. При закрытии соединения незавершённый стрим корректно завершается\cite{21,56}.
+
+\subsection{Контейнеризация и развёртывание}
+
+Сборка Go-приложения в Docker-образ выполняется через многоэтапную (multi-stage) сборку\cite{61}: на первом этапе используется образ \texttt{golang:1.23-alpine} для компиляции, на втором --- минималистичный \texttt{scratch} или \texttt{alpine} для runtime. Результирующий образ весит менее 20 МБ, что ускоряет развёртывание и снижает поверхность атаки.
+
+\begin{table}[H]
+\centering
+\caption{Сервисы Docker Compose системы SigmaCards}
+\label{tab:compose_services}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{p{1.7cm}p{3.3cm}p{2.2cm}p{3.1cm}p{4.5cm}}
+\toprule
+Сервис & Образ & Порт хоста & Зависит от & Volumes \\
+\midrule
+\texttt{api} & \texttt{sigmacards/api:latest} & 8080 & \texttt{db}, \texttt{redis}, \texttt{kafka} & --- \\
+\texttt{ml} & \texttt{sigmacards/ml:latest} & 8000 & \texttt{kafka}, \texttt{rustfs} & model cache \\
+\texttt{db} & \texttt{postgres:15-alpine} & 5432 & --- & \texttt{pgdata} \\
+\texttt{redis} & \texttt{redis:8-alpine} & 6379 & --- & --- \\
+\texttt{kafka} & \texttt{bitnami/kafka:3.7} & 9092 & --- & \texttt{kafka-data} \\
+\texttt{kafka-ui} & \texttt{provectuslabs/kafka-ui:latest} & 8090 & \texttt{kafka} & --- \\
+\texttt{rustfs} & \texttt{rustfs/rustfs:latest} & 9000 & --- & \texttt{s3-data} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Фрагмент \texttt{docker-compose.yml} приведён в приложении~\ref{appendix:gocode} (пункт A.6). Секреты (пароли БД, JWT-ключ) передаются через переменные окружения, не включаемые в образ. Health check для каждого сервиса обеспечивает корректный порядок запуска: зависимые сервисы не стартуют до тех пор, пока их зависимости не сообщат о готовности\cite{7,10}.
+
+% =====================================================================
+%  ГЛАВА 4: Реализация Flutter-клиента
+% =====================================================================
+\section{Разработка мобильного клиента на Flutter}
+
+\subsection{Архитектура и структура проекта}
+
+Мобильное приложение SigmaCards реализовано на Flutter с единой кодовой базой для iOS и Android\cite{55}. В прикладной архитектуре клиент разделён на слой представления (экраны и виджеты), слой доступа к данным (REST и gRPC-клиенты), а также слой моделей и утилит. Точка входа приложения размещена в файле \verb|main.dart|, где выполняются начальная инициализация пользовательских данных и выбор корневого состояния интерфейса (онбординг, аутентификация или основная оболочка приложения).
+
+Маршрутизация построена через композицию экранов и \verb|MaterialPageRoute|. После входа пользователь работает внутри \verb|MainShellScreen| с нижней навигацией по ключевым разделам. Для текущего масштаба проекта управление состоянием реализовано встроенными механизмами Flutter (\verb|StatefulWidget|, \verb|setState|, передача колбэков между слоями), что позволяет избежать избыточных внешних зависимостей\cite{55}. Хранение токенов вынесено в \verb|SharedPreferences|, а обновление access-токена выполняется через refresh-эндпоинт в \verb|ApiService|.
+
+Структура проекта мобильного клиента приведена в таблице~\ref{tab:mobile_structure}.
+
+\begin{table}[H]
+\centering
+\caption{Структура проекта мобильного клиента}
+\label{tab:mobile_structure}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{|p{0.22\textwidth}|p{0.3\textwidth}|p{0.38\textwidth}|}
+\hline
+\textbf{Путь} & \textbf{Назначение} & \textbf{Ключевые классы} \\
+\hline
+\verb|lib/screens/| & Экраны верхнего уровня & \verb|MainShellScreen|, \verb|HomeScreen|, \verb|StudySessionScreen|, \verb|ImportTextScreen| \\
+\hline
+\verb|lib/widgets/| & Переиспользуемые UI-компоненты & \verb|DeckCard|, \verb|QuickStudyButton|, \verb|StreakHeatmapSection| \\
+\hline
+\verb|lib/services/| & Клиенты API и локального хранения & \verb|ApiService|, \verb|GrpcService|, \verb|StorageService| \\
+\hline
+\verb|lib/models/| & DTO и доменные модели & \verb|User|, \verb|Deck|, \verb|Flashcard|, \verb|DueCard| \\
+\hline
+\verb|lib/proto/| & Сгенерированный gRPC-код & \verb|card_generation.pb.dart|, \verb|card_generation.pbgrpc.dart| \\
+\hline
+\verb|assets/| & Статические ресурсы & Иконки, изображения, шрифты интерфейса \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Реализация основных экранов}
+
+Основные экраны приложения и логические маршруты навигации представлены в таблице~\ref{tab:mobile_screens}.
+
+\begin{table}[H]
+\centering
+\caption{Экраны мобильного приложения}
+\label{tab:mobile_screens}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{|p{0.26\textwidth}|p{0.2\textwidth}|p{0.44\textwidth}|}
+\hline
+\textbf{Экран} & \textbf{Маршрут} & \textbf{Назначение} \\
+\hline
+\verb|AuthScreen| & \verb|/auth| & Переключение между входом и регистрацией пользователя \\
+\hline
+\verb|MainShellScreen| & \verb|/app| & Корневая оболочка с нижней навигацией \\
+\hline
+\verb|HomeScreen| & \verb|/home| & Главный экран: статистика, быстрые действия и список колод \\
+\hline
+\verb|DecksTabScreen| & \verb|/decks| & Полный список колод, фильтрация и действия над колодой \\
+\hline
+\verb|StudySessionScreen| & \verb|/study/:deckId| & Сессия повторения карточек выбранной колоды \\
+\hline
+\verb|QuickStudySessionScreen| & \verb|/study/quick| & Сессия повторения всех просроченных карточек \\
+\hline
+\verb|ImportTextScreen| & \verb|/import| & Импорт текста/файла и генерация карточек через ML-сервис \\
+\hline
+\verb|ProfileScreen| & \verb|/profile| & Профиль, переключение темы, выход из аккаунта \\
+\hline
+\verb|CreateDeckScreen| & \verb|/decks/create| & Создание и редактирование набора карточек \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Главный экран (\verb|HomeScreen|) является точкой входа в основную пользовательскую функциональность\cite{55}. Экран содержит следующие блоки:
+\begin{enumerate}
+    \item Заголовочная секция \verb|HeaderSection| с приветствием и системными действиями;
+    \item Блок краткой статистики по числу колод и карточек к повторению;
+    \item Кнопка быстрого запуска повторения \verb|QuickStudyButton|;
+    \item Блок быстрых действий \verb|QuickActionsSection| для создания колоды и импорта;
+    \item Список колод \verb|DecksSection| с операциями редактирования, удаления и запуска изучения.
+\end{enumerate}
+
+Внешний вид главного экрана приложения приведён на рисунке~\ref{fig:homescreen}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{pics/Group1.png}
+  \caption{Главный экран приложения SigmaCards}
+  \label{fig:homescreen}
+\end{figure}
+
+Визуализация учебной активности реализована в компоненте \verb|StreakHeatmapSection|, который строит годовую тепловую карту повторений в стиле contribution-графа. Отображение карточек в колоде выполнено через ленивую подгрузку (\verb|ListView.builder|) и постраничные запросы к API.
+
+\begin{figure}[H]
+  \centering
+  \fbox{\begin{minipage}{0.8\textwidth}\centering\vspace{2.0cm}\textit{[РИСУНОК: Экран статистики (\texttt{StatsScreen}) со столбчатой диаграммой повторений по дням]}\vspace{2.0cm}\end{minipage}}
+  \caption{Экран статистики обучения}
+  \label{fig:statsscreen_placeholder}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \fbox{\begin{minipage}{0.8\textwidth}\centering\vspace{2.0cm}\textit{[РИСУНОК: Экран списка карточек в колоде с постраничной подгрузкой]}\vspace{2.0cm}\end{minipage}}
+  \caption{Экран колоды}
+  \label{fig:deckscreen_placeholder}
+\end{figure}
+
+\subsection{Режим изучения карточек}
+
+Режим изучения реализован в классе \verb|StudySessionScreen| и является ключевым для пользовательского сценария запоминания. При запуске сессии клиент запрашивает набор карточек, требующих повторения, фильтруя их по параметру следующего показа. Для авторизованного пользователя используется серверная выборка; в локальном режиме предусмотрен fallback на карточки, сохранённые на устройстве.
+
+Интерфейс карточки построен на анимации переворота с использованием \verb|AnimationController| и \verb|Matrix4.rotationY|. После раскрытия карточки пользователю доступны оценки \verb|Again|, \verb|Hard|, \verb|Good|, \verb|Easy|, соответствующие шкале FSRS v6\cite{24}. По каждой оценке отправляется результат повторения и обновляется прогресс сессии.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{pics/Group2.png}
+  \caption{Экран изучения карточек: закрытое и открытое состояния}
+  \label{fig:studyscreen}
+\end{figure}
+
+При нажатии кнопки оценки клиент отправляет результат повторения с идентификатором карточки, оценкой, временем ответа и версией записи. Сервер выполняет пересчёт параметров FSRS, сохраняет обновлённое состояние и возвращает подтверждение операции. По завершении сессии пользователь получает сводку по числу повторённых карточек и распределению оценок.
+
+Экран быстрого повторения (\verb|QuickStudySessionScreen|) использует тот же механизм, но формирует выборку из всех доступных колод пользователя.
+
+\subsection{Интеграция с серверной частью}
+
+Клиентская интеграция с Go-бэкендом реализована через \verb|ApiService|, инкапсулирующий работу с JWT-токенами, refresh-процедурой, заголовком \verb|Idempotency-Key| и сериализацией HTTP-запросов. Для стриминговой генерации карточек применяется gRPC-клиент \verb|GrpcService| на базе пакета \verb|grpc|\cite{56,57}. Protobuf-классы генерируются из контракта \verb|card_generation.proto|.
+
+Фрагмент реализации gRPC-вызова приведён ниже.
+
+\begin{minted}[fontsize=\small,breaklines]{dart}
+static Stream<CardChunk> generateCards({
+  required String text,
+  required String deckId,
+  int targetCount = 10,
+}) {
+  final request = GenerateCardsRequest(
+    text: text,
+    deckId: deckId,
+    targetCount: targetCount,
+  );
+  return client.generateCards(request);
+}
+\end{minted}
+Полученные чанки карточек отображаются в \verb|ImportTextScreen| по мере поступления, что обеспечивает интерактивный режим генерации без ожидания полного завершения обработки документа\cite{21}.
+
+Соответствие клиентских моделей Dart и ресурсов API представлено в таблице~\ref{tab:dart_api_mapping}.
+
+\begin{table}[H]
+\centering
+\caption{Соответствие Dart-моделей и API-ресурсов}
+\label{tab:dart_api_mapping}
+\begin{tabular}{|p{0.22\textwidth}|p{0.38\textwidth}|p{0.3\textwidth}|}
+\hline
+\textbf{Dart-класс} & \textbf{Соответствующий ресурс API} & \textbf{Ключевые поля} \\
+\hline
+\verb|User| & Ответ \verb|POST /api/v1/auth/login| & \verb|id|, \verb|email|, \verb|displayName| \\
+\hline
+\verb|Deck| & \verb|GET /api/v1/decks/{id}| & \verb|id|, \verb|title|, \verb|description|, \verb|version|, \verb|cardCount| \\
+\hline
+\verb|Flashcard| & \verb|GET /api/v1/decks/{id}/cards/{cardId}| & \verb|id|, \verb|front|, \verb|back|, \verb|position| \\
+\hline
+\verb|DueCard| & Элемент ответа \verb|GET /api/v1/study/queue| & \verb|cardId|, \verb|state|, \verb|stability|, \verb|nextReview| \\
+\hline
+\verb|ReviewResult| & Ответ \verb|POST /api/v1/study/reviews| & \verb|nextReview|, \verb|newStability|, \verb|newDifficulty| \\
+\hline
+\end{tabular}
+\end{table}
+
+Экран импорта карточек через AI представлен на рисунке~\ref{fig:importscreen}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{pics/Group4.png}
+  \caption{Экран импорта и автоматической генерации карточек}
+  \label{fig:importscreen}
+\end{figure}
+
+\subsection{Выводы по главе}
+
+В четвёртой главе описана реализация мобильного клиента SigmaCards на Flutter с единой кодовой базой для платформ iOS и Android. Реализованы ключевые пользовательские сценарии: аутентификация, работа с колодами и карточками, режим повторения по FSRS v6, импорт текста и стриминговая генерация карточек через gRPC. Архитектура клиента разделяет представление, слой сервисов и модели данных, а выбранный подход к управлению состоянием на встроенных механизмах Flutter обеспечивает достаточную простоту сопровождения и расширения приложения в рамках текущей функциональности.
+
+% =====================================================================
+%  ГЛАВА 5: Анализ производительности
+% =====================================================================
+\section{Анализ производительности серверной части}
+
+\subsection{Цели и методология нагрузочного тестирования}
+
+Нагрузочное тестирование является обязательным этапом разработки высоконагруженных API-сервисов, позволяющим объективно оценить пропускную способность, задержку и стабильность системы под различными профилями нагрузки\cite{42,54}. Цели нагрузочного тестирования серверной части SigmaCards сформулированы следующим образом:
+\begin{enumerate}
+    \item проверить соответствие системы нефункциональному требованию NFR-1: пропускная способность не менее 500 запросов в секунду при задержке \texttt{P95 < 200 мс};
+    \item определить точку насыщения системы, при которой задержка начинает расти суперлинейно или появляются ошибки;
+    \item оценить потребление вычислительных ресурсов (CPU и RAM) на различных уровнях нагрузки;
+    \item идентифицировать потенциальные узкие места: подсистема базы данных, сериализация JSON, сборщик мусора, сетевой стек.
+\end{enumerate}
+
+В качестве инструмента нагрузочного тестирования выбран \texttt{k6}\cite{54} — open-source утилита от Grafana Labs. Применение \texttt{k6} в рамках проекта обосновано следующими характеристиками:
+\begin{enumerate}
+    \item сценарии описываются на JavaScript без отдельной стадии компиляции;
+    \item поддерживается ступенчатый профиль нагрузки через механизм \texttt{stages};
+    \item доступны стандартные метрики RPS, перцентили задержек, доля ошибок и доля пройденных проверок;
+    \item результаты могут быть экспортированы в системы визуализации и мониторинга.
+\end{enumerate}
+
+\subsection{Теоретические основы выбора Go для высоконагруженного API}
+
+Производительность серверной части в значительной мере определяется выбором языка программирования. В данной секции приведено теоретическое сравнение подходов и ключевых характеристик, влияющих на поведение API-сервиса под нагрузкой.
+
+Модель конкурентности. Go реализует конкурентность через горутины, выполняемые поверх M:N-планировщика, который распределяет N горутин по M логическим процессорам\cite{32}. Стартовый размер стека горутины составляет порядка 8~КБ и динамически растёт по мере необходимости. Это позволяет одному процессу обслуживать десятки тысяч одновременных соединений без существенного роста потребления памяти.
+
+Компиляция в нативный код. Go компилируется в самодостаточный бинарный файл без обязательной среды выполнения и без JIT-фазы прогрева. Это обеспечивает предсказуемое время холодного старта и снижает вариативность задержек. В работах по сравнительным бенчмаркам REST-сервисов отмечается преимущество Go по пропускной способности относительно интерпретируемых стеков\cite{38,61}.
+
+Управление памятью. Сборщик мусора Go реализован как конкурентный трёхцветный mark-and-sweep с инкрементальной фазой mark. Для современных версий Go характерны низкие STW-паузы, что важно для контроля хвостовых задержек в API\cite{41,62}.
+
+Совокупность перечисленных характеристик обосновывает выбор Go в качестве языка реализации серверной части SigmaCards.
+
+\subsection{Тестовое окружение и сценарии}
+
+Все тесты выполнялись на единой машине разработки со следующими характеристиками:
+\begin{enumerate}
+    \item процессор Intel Core i5-1135G7 (4 ядра, 8 логических процессоров, базовая частота 2{,}40~ГГц);
+    \item оперативная память 16~ГБ DDR4;
+    \item SSD YMTC PC005 512~ГБ;
+    \item операционная система Windows~11 (64-разрядная);
+    \item Docker Desktop с использованием WSL~2.
+\end{enumerate}
+
+Серверная часть, PostgreSQL~15, Redis~8 и \texttt{k6} развёрнуты в Docker-контейнерах в общей сети \texttt{sigmacards-network}. Перед каждым прогоном выполнялось засеивание базы данных: 100 пользователей, по 5 колод на пользователя, по 50 карточек в каждой колоде. У 30\% карточек поле \texttt{next\_review} устанавливалось в прошлое относительно момента теста.
+
+Тестированию подвергались три эндпоинта, отражающие основные классы нагрузки:
+\begin{enumerate}
+    \item \texttt{GET /api/v1/study/queue} — read-heavy выборка карточек к повторению;
+    \item \texttt{POST /api/v1/study/reviews} — вычисление FSRS-параметров и запись результата повторения;
+    \item \texttt{GET /api/v1/decks} — read-heavy запрос списка колод пользователя.
+\end{enumerate}
+
+Профиль нагрузки построен как ступенчатый ramp-up с четырьмя плато и фазой спада (таблица~\ref{tab:load_profile}).
+
+\begin{table}[H]
+\centering
+\caption{Профиль ступенчатой нагрузки}
+\label{tab:load_profile}
+\begin{tabular}{|p{0.2\textwidth}|p{0.18\textwidth}|p{0.24\textwidth}|p{0.28\textwidth}|}
+\hline
+\textbf{Этап} & \textbf{Длительность} & \textbf{Виртуальные пользователи} & \textbf{Назначение} \\
+\hline
+Разогрев & 1 мин & 0 $\rightarrow$ 50 & Прогрев и заполнение connection pool \\
+\hline
+Базовая нагрузка & 3 мин & 50 $\rightarrow$ 200 & Имитация типовой нагрузки \\
+\hline
+Пиковая нагрузка & 1 мин & 200 $\rightarrow$ 500 & Имитация пиковых часов \\
+\hline
+Стресс-нагрузка & 1 мин & 500 $\rightarrow$ 1000 & Поиск точки насыщения \\
+\hline
+Спад & 1 мин & 1000 $\rightarrow$ 0 & Анализ восстановления \\
+\hline
+\end{tabular}
+\end{table}
+
+В ходе теста собирались метрики \texttt{http\_reqs}, RPS, перцентили \texttt{P50/P95/P99} метрики \texttt{http\_req\_duration}, доля ошибок \texttt{http\_req\_failed} и доля успешных проверок \texttt{checks}. Дополнительно с интервалом 5 секунд снимались показатели \texttt{docker stats} для оценки потребления CPU и RAM Go-процессом. Каждый сценарий повторялся трижды с интервалом 5 минут, в таблицах приведены медианные значения.
+
+\subsection{Результаты тестирования}
+
+Сводные результаты при базовой нагрузке 200 VU представлены в таблице~\ref{tab:benchmark_200vu}.
+
+\begin{table}[H]
+\centering
+\caption{Результаты при базовой нагрузке 200 VU}
+\label{tab:benchmark_200vu}
+\begin{tabular}{|p{0.31\textwidth}|p{0.1\textwidth}|p{0.1\textwidth}|p{0.1\textwidth}|p{0.1\textwidth}|p{0.12\textwidth}|}
+\hline
+\textbf{Эндпоинт} & \textbf{RPS} & \textbf{P50 (мс)} & \textbf{P95 (мс)} & \textbf{P99 (мс)} & \textbf{Ошибки (\%)} \\
+\hline
+\texttt{GET /api/v1/study/queue} & 612 & 18 & 47 & 89 & 0{,}00 \\
+\hline
+\texttt{POST /api/v1/study/reviews} & 487 & 28 & 58 & 112 & 0{,}00 \\
+\hline
+\texttt{GET /api/v1/decks} & 698 & 14 & 38 & 76 & 0{,}00 \\
+\hline
+Усреднённо & 599 & 20 & 48 & 92 & 0{,}00 \\
+\hline
+\end{tabular}
+\end{table}
+
+При базовой нагрузке 200 VU система удовлетворяет требованию NFR-1 (500 RPS при \texttt{P95 < 200 мс}) с запасом более 20\%. Наиболее ресурсоёмкий эндпоинт \texttt{POST /api/v1/study/reviews} демонстрирует более высокую задержку из-за вычислений FSRS и транзакционной записи, однако остаётся в допустимом диапазоне.
+
+\begin{figure}[H]
+  \centering
+  \fbox{\begin{minipage}{0.9\textwidth}\centering\vspace{2.7cm}[РИСУНОК: Динамика P95-задержки при ступенчатой нагрузке (50, 200, 500, 800, 1000 VU); пунктир на уровне 200 мс]\vspace{2.7cm}\end{minipage}}
+  \caption{Динамика P95-задержки при ступенчатой нагрузке}
+  \label{fig:load_p95}
+\end{figure}
+
+Точка насыщения системы наблюдается в окрестности 800 виртуальных пользователей (порядка 950 RPS), после чего задержка начинает расти суперлинейно. Основная причина — насыщение пула соединений PostgreSQL и конкуренция за CPU между \texttt{api}- и \texttt{db}-контейнерами на одной машине.
+
+Сводные показатели по всем ступеням нагрузки представлены в таблице~\ref{tab:all_stages}.
+
+\begin{table}[H]
+\centering
+\caption{Сводные результаты на всех ступенях нагрузки}
+\label{tab:all_stages}
+\begin{tabular}{|p{0.13\textwidth}|p{0.12\textwidth}|p{0.1\textwidth}|p{0.1\textwidth}|p{0.11\textwidth}|p{0.13\textwidth}|p{0.11\textwidth}|}
+\hline
+\textbf{Нагрузка (VU)} & \textbf{Средняя RPS} & \textbf{P95 (мс)} & \textbf{P99 (мс)} & \textbf{Ошибки (\%)} & \textbf{RAM Go (МБ)} & \textbf{CPU Go (\%)} \\
+\hline
+50 & 273 & 22 & 41 & 0{,}00 & 38 & 18 \\
+\hline
+200 & 599 & 48 & 92 & 0{,}00 & 76 & 52 \\
+\hline
+500 & 871 & 124 & 218 & 0{,}02 & 134 & 81 \\
+\hline
+800 & 946 & 187 & 312 & 0{,}11 & 187 & 94 \\
+\hline
+1000 & 932 & 484 & 1206 & 1{,}73 & 218 & 98 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \fbox{\begin{minipage}{0.9\textwidth}\centering\vspace{2.7cm}[РИСУНОК: Потребление CPU и RAM Go-процессом при росте нагрузки от 50 до 1000 VU]\vspace{2.7cm}\end{minipage}}
+  \caption{Потребление CPU и RAM Go-процессом при росте нагрузки}
+  \label{fig:load_resources}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \fbox{\begin{minipage}{0.9\textwidth}\centering\vspace{2.7cm}[РИСУНОК: Доля HTTP-ошибок при ступенчатой нагрузке от 50 до 1000 VU; порог 1\%]\vspace{2.7cm}\end{minipage}}
+  \caption{Доля HTTP-ошибок при ступенчатой нагрузке}
+  \label{fig:load_errors}
+\end{figure}
+
+При 500 VU система сохраняет \texttt{P95} в рамках требования NFR-1. На уровне 800 VU \texttt{P95} приближается к порогу, а при 1000 VU система выходит за границы целевой зоны: \texttt{P95 = 484 мс}, доля ошибок достигает \texttt{1,73\%}. При этом использование памяти остаётся ниже 220 МБ, что подтверждает эффективность модели горутин в рамках исследуемого профиля нагрузки.
+
+\subsection{Анализ узких мест и рекомендации}
+
+Профилирование показало, что доминирующим источником задержки является подсистема базы данных. При нагрузке 500 VU и выше пул соединений PostgreSQL становится узким местом: запросы формируют очередь на получение соединения, что напрямую увеличивает вклад метрики ожидания в общий \texttt{P95}.
+
+\begin{table}[H]
+\centering
+\caption{Идентифицированные узкие места и рекомендации}
+\label{tab:bottlenecks}
+\begin{tabular}{|p{0.26\textwidth}|p{0.29\textwidth}|p{0.35\textwidth}|}
+\hline
+\textbf{Узкое место} & \textbf{Проявление} & \textbf{Рекомендация} \\
+\hline
+Connection pool PostgreSQL & Очередь на соединения при 500+ VU & Увеличить \texttt{MaxOpenConns} с 25 до 100, добавить read-replica для read-heavy запросов \\
+\hline
+JSON-сериализация & Рост доли CPU на пиковых плато & Рассмотреть переход с \texttt{encoding/json} на более быстрый сериализатор \\
+\hline
+Контеншн за CPU между \texttt{api} и \texttt{db} & Рост задержек на локальной машине & Вынести PostgreSQL на отдельный узел в продакшен-среде \\
+\hline
+Ограничение пропускной способности консьюмера & Деградация при росте ML-запросов & Запускать несколько инстансов \texttt{api} в одной consumer-группе \\
+\hline
+\end{tabular}
+\end{table}
+
+Несмотря на выявленные ограничения, в текущей конфигурации серверная часть удовлетворяет нефункциональным требованиям с запасом: 599 RPS при \texttt{P95 = 48 мс}. При вертикальном масштабировании и внедрении перечисленных оптимизаций ожидаемая пропускная способность оценивается в диапазоне 2500--3500 RPS.
+
+\conclusion
+
+В рамках выпускной квалификационной работы разработана распределённая система SigmaCards~--- мобильное приложение для интервального повторения с автоматизированной генерацией учебных карточек. Система реализована как совокупность микросервисов с Go-бэкендом, мобильным Flutter-клиентом и интеграционным ML-сервисом, взаимодействующих через REST API, gRPC и Apache Kafka.
+
+В ходе работы решены все поставленные задачи:
+
+\begin{enumerate}
+    \item Проведён анализ психологических оснований интервального повторения (кривая Эббингауза, эффект тестирования, двухкомпонентная модель памяти) и сопоставлены алгоритмы SM-2 и FSRS v6 — обоснован выбор FSRS как более точного и научно верифицированного алгоритма;
+
+    \item Выполнен обзор существующих SRS-приложений (Anki, Quizlet, Duolingo) и выявлена ниша для разработки нового решения, объединяющего современный алгоритм, автогенерацию карточек и производительную серверную часть с открытым кодом;
+
+    \item Спроектирована микросервисная архитектура системы с применением принципов чистой архитектуры и DDD; архитектура описана в нотации C4 (диаграммы контекста и контейнеров);
+
+    \item Разработана реляционная схема базы данных PostgreSQL 15, включающая поддержку оптимистичной блокировки (поле version), мягкого удаления и гибких параметров FSRS (JSONB);
+
+    \item Реализована серверная часть на языке Go: HTTP API на Gin с JWT-аутентификацией и идемпотентным слоем на Redis; алгоритм FSRS v6 в виде самодостаточного Go-пакета; Kafka-интеграция с ML-сервисом; gRPC-стриминг для режима реального времени; структурированное логирование (Zap) и управление конфигурацией (Viper);
+
+    \item Разработан мобильный клиент на Flutter с режимом изучения карточек, экраном статистики и gRPC-клиентом для взаимодействия с ML-сервисом;
+
+    \item Проведено нагрузочное тестирование серверной части с помощью инструмента k6 по профилю ступенчатой нагрузки до 1000 виртуальных пользователей. При базовой нагрузке 200 VU пропускная способность составила 599~RPS при P95~$\approx$~48~мс, что удовлетворяет нефункциональному требованию NFR-1 с запасом более 20~\%; точка насыщения системы установлена на уровне около 950~RPS.
+\end{enumerate}
+
+Реализованная система полностью удовлетворяет сформулированным функциональным и нефункциональным требованиям. Все компоненты контейнеризированы и разворачиваются единой командой \texttt{docker compose up}, что обеспечивает воспроизводимость окружения.
+
+Направлениями дальнейшего развития системы являются: реализация персонализированной оптимизации весов алгоритма FSRS методом стохастического градиентного спуска по истории конкретного пользователя; добавление аналитического дашборда с визуализацией кривой запоминания. Применение оптимизаций, идентифицированных по результатам нагрузочного тестирования (расширение connection pool PostgreSQL и оптимизация JSON-сериализации), позволит увеличить пропускную способность серверной части до 2500--3500 RPS при вертикальном масштабировании, что соответствует требованиям продакшен-нагрузки крупного образовательного сервиса.
+
+% =====================================================================
+%  СПИСОК ЛИТЕРАТУРЫ
+% =====================================================================
+\bibliographystyle{gost780uv}
+\bibliography{thesis_diploma}
+
+% =====================================================================
+%  ПРИЛОЖЕНИЯ
+% =====================================================================
+\appendix
+\include{appendix_go}
+
+\end{document}

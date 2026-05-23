@@ -1,0 +1,10 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{n+nt}{\PYGZdq{}user\PYGZus{}card\PYGZus{}id\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{l+s+s2}{\PYGZdq{}3f98f9a7\PYGZhy{}4c5a\PYGZhy{}4df5\PYGZhy{}bfbe\PYGZhy{}9d9e8a88d2f1\PYGZdq{}}\PYG{p}{,}
+\PYG{+w}{  }\PYG{n+nt}{\PYGZdq{}new\PYGZus{}state\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m+mi}{3}\PYG{p}{,}
+\PYG{+w}{  }\PYG{n+nt}{\PYGZdq{}next\PYGZus{}due\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{l+s+s2}{\PYGZdq{}2026\PYGZhy{}05\PYGZhy{}20T18:40:00Z\PYGZdq{}}\PYG{p}{,}
+\PYG{+w}{  }\PYG{n+nt}{\PYGZdq{}stability\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m+mf}{12.47}\PYG{p}{,}
+\PYG{+w}{  }\PYG{n+nt}{\PYGZdq{}difficulty\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m+mf}{4.91}\PYG{p}{,}
+\PYG{+w}{  }\PYG{n+nt}{\PYGZdq{}version\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m+mi}{8}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

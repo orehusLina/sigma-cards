@@ -1,0 +1,19 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{n+nx}{result}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{r}\PYG{p}{.}\PYG{n+nx}{db}\PYG{p}{.}\PYG{n+nx}{WithContext}\PYG{p}{(}\PYG{n+nx}{ctx}\PYG{p}{).}
+\PYG{+w}{    }\PYG{n+nx}{Model}\PYG{p}{(}\PYG{n+nx}{deck}\PYG{p}{).}
+\PYG{+w}{    }\PYG{n+nx}{Where}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}id = ? AND version = ? AND deleted\PYGZus{}at IS NULL\PYGZdq{}}\PYG{p}{,}
+\PYG{+w}{        }\PYG{n+nx}{deck}\PYG{p}{.}\PYG{n+nx}{ID}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{deck}\PYG{p}{.}\PYG{n+nx}{Version}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{).}
+\PYG{+w}{    }\PYG{n+nx}{Updates}\PYG{p}{(}\PYG{k+kd}{map}\PYG{p}{[}\PYG{k+kt}{string}\PYG{p}{]}\PYG{k+kd}{interface}\PYG{p}{\PYGZob{}\PYGZcb{}\PYGZob{}}
+\PYG{+w}{        }\PYG{l+s}{\PYGZdq{}title\PYGZdq{}}\PYG{p}{:}\PYG{+w}{       }\PYG{n+nx}{deck}\PYG{p}{.}\PYG{n+nx}{Title}\PYG{p}{,}
+\PYG{+w}{        }\PYG{l+s}{\PYGZdq{}description\PYGZdq{}}\PYG{p}{:}\PYG{+w}{ }\PYG{n+nx}{deck}\PYG{p}{.}\PYG{n+nx}{Description}\PYG{p}{,}
+\PYG{+w}{        }\PYG{l+s}{\PYGZdq{}status\PYGZdq{}}\PYG{p}{:}\PYG{+w}{      }\PYG{n+nx}{deck}\PYG{p}{.}\PYG{n+nx}{Status}\PYG{p}{,}
+\PYG{+w}{        }\PYG{l+s}{\PYGZdq{}version\PYGZdq{}}\PYG{p}{:}\PYG{+w}{     }\PYG{n+nx}{deck}\PYG{p}{.}\PYG{n+nx}{Version}\PYG{p}{,}
+\PYG{+w}{        }\PYG{l+s}{\PYGZdq{}updated\PYGZus{}at\PYGZdq{}}\PYG{p}{:}\PYG{+w}{  }\PYG{n+nx}{deck}\PYG{p}{.}\PYG{n+nx}{UpdatedAt}\PYG{p}{,}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{})}
+\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{result}\PYG{p}{.}\PYG{n+nx}{Error}\PYG{+w}{ }\PYG{o}{!=}\PYG{+w}{ }\PYG{k+kc}{nil}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nx}{result}\PYG{p}{.}\PYG{n+nx}{Error}
+\PYG{p}{\PYGZcb{}}
+\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{result}\PYG{p}{.}\PYG{n+nx}{RowsAffected}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nx}{ErrConflict}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

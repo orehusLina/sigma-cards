@@ -1,0 +1,473 @@
+﻿\section{Планировщик повторений на основе FSRS}
+\label{appendix:fsrs}
+
+\begin{minted}[fontsize=\small, breaklines, linenos]{go}
+// Package fsrs implements a lightweight DSR scheduler based on FSRS.
+package fsrs
+
+import (
+    "math"
+    "time"
+)
+
+// Card states
+const (
+    StateNew        = 0
+    StateLearning   = 1
+    StateReview     = 2
+    StateRelearning = 3
+)
+
+// Ratings
+const (
+    RatingAgain = 1
+    RatingHard  = 2
+    RatingGood  = 3
+    RatingEasy  = 4
+)
+
+const (
+    factor      = 19.0 / 81.0
+    rTarget     = 0.9
+    decayFactor = -0.5
+)
+
+var initStability = map[int]float64{
+    RatingAgain: 0.4,
+    RatingHard:  1.18,
+    RatingGood:  3.44,
+    RatingEasy:  9.03,
+}
+
+var stabilityW = map[int]float64{
+    RatingHard: 1.1,
+    RatingGood: 1.0,
+    RatingEasy: 1.3,
+}
+
+type CardState struct {
+    State      int
+    Stability  float64
+    Difficulty float64
+    Reps       int
+    Lapses     int
+}
+
+type ReviewResult struct {
+    NewState   int
+    Stability  float64
+    Difficulty float64
+    Reps       int
+    Lapses     int
+    NextDue    time.Time
+}
+
+// Retrievability возвращает R(t,S) — вероятность воспроизведения через t дней.
+func Retrievability(elapsedDays, stability float64) float64 {
+    if stability <= 0 {
+        return 0
+    }
+    return math.Pow(1+factor*elapsedDays/stability, decayFactor)
+}
+
+func initialDifficulty(rating int) float64 {
+    return clampD(4.072 - 0.92*float64(rating-1))
+}
+
+func nextDifficulty(d float64, rating int) float64 {
+    return clampD(d + (-0.206*float64(rating-3) - 0.1*(d-4.072)))
+}
+
+func clampD(d float64) float64 {
+    if d < 1  { return 1 }
+    if d > 10 { return 10 }
+    return d
+}
+
+// nextStability вычисляет S' для оценок Hard/Good/Easy в состоянии Review.
+func nextStability(s, d, r float64, rating int) float64 {
+    w := stabilityW[rating]
+    if w == 0 { w = 1.0 }
+    return s * (math.Exp(0.9*math.Log(w))*(11-d)*math.Pow(s, -0.228)*
+        (math.Exp(0.072*(1-r))-1) + 1)
+}
+
+// nextInterval вычисляет интервал в днях при целевом удержании rTarget=0.9.
+func nextInterval(stability float64) int {
+    days := math.Floor(stability / factor * (math.Pow(rTarget, 1/decayFactor) - 1))
+    if days < 1 { days = 1 }
+    return int(days)
+}
+
+// Schedule вычисляет новые параметры карточки после оценки пользователя.
+func Schedule(state CardState, rating int, lastReview time.Time, now time.Time) ReviewResult {
+    var res ReviewResult
+    res.Reps   = state.Reps
+    res.Lapses = state.Lapses
+
+    switch state.State {
+    case StateNew:
+        res.Stability  = initStability[rating]
+        res.Difficulty = initialDifficulty(rating)
+        if rating == RatingAgain {
+            res.NewState = StateLearning
+            res.NextDue  = now.Add(1 * time.Minute)
+        } else {
+            res.NewState = StateReview
+            res.NextDue  = now.AddDate(0, 0, nextInterval(res.Stability))
+        }
+        res.Reps++
+
+    case StateLearning, StateRelearning:
+        res.Difficulty = state.Difficulty
+        if res.Difficulty == 0 { res.Difficulty = initialDifficulty(rating) }
+        res.Stability = initStability[rating]
+        if rating == RatingAgain {
+            res.NewState = state.State
+            res.NextDue  = now.Add(1 * time.Minute)
+        } else if rating == RatingHard || rating == RatingGood {
+            res.NewState = StateReview
+            res.NextDue  = now.AddDate(0, 0, nextInterval(res.Stability))
+        } else {
+            res.NewState = StateReview
+            days := nextInterval(res.Stability)
+            if days < 4 { days = 4 }
+            res.NextDue = now.AddDate(0, 0, days)
+        }
+        res.Reps++
+
+    case StateReview:
+        elapsed := now.Sub(lastReview).Hours() / 24
+        if elapsed < 0 { elapsed = 0 }
+        r := Retrievability(elapsed, state.Stability)
+        res.Difficulty = nextDifficulty(state.Difficulty, rating)
+        if rating == RatingAgain {
+            res.NewState  = StateRelearning
+            res.Stability = initStability[RatingAgain]
+            res.Lapses++
+            res.NextDue   = now.Add(10 * time.Minute)
+        } else {
+            res.NewState  = StateReview
+            res.Stability = nextStability(state.Stability, state.Difficulty, r, rating)
+            res.NextDue   = now.AddDate(0, 0, nextInterval(res.Stability))
+        }
+        res.Reps++
+    }
+    return res
+}
+\end{minted}
+
+% ------------------------------------------------------------------
+
+\section{Маршрутизация HTTP API}
+\label{appendix:router}
+
+\begin{minted}[fontsize=\small, breaklines, linenos]{go}
+package handler
+
+import (
+    "github.com/gin-gonic/gin"
+    swaggerFiles "github.com/swaggo/files"
+    ginSwagger "github.com/swaggo/gin-swagger"
+    "github.com/sigmacards/backend/internal/middleware"
+    jwtpkg "github.com/sigmacards/backend/pkg/jwt"
+    "github.com/redis/go-redis/v9"
+    "go.uber.org/zap"
+)
+
+func SetupRouter(
+    h      *Handlers,
+    jwtMgr *jwtpkg.Manager,
+    rdb    *redis.Client,
+    logger *zap.Logger,
+) *gin.Engine {
+    r := gin.New()
+    r.Use(gin.Recovery())
+    r.Use(middleware.CORS())
+
+    r.GET("/health", func(c *gin.Context) {
+        c.JSON(200, gin.H{"status": "ok"})
+    })
+    r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+
+    api := r.Group("/api/v1")
+
+    auth := api.Group("/auth")
+    auth.POST("/register", h.Auth.Register)
+    auth.POST("/login",    h.Auth.Login)
+    auth.POST("/refresh",  h.Auth.Refresh)
+
+    authed := api.Group("")
+    authed.Use(middleware.Auth(jwtMgr))
+    authed.Use(middleware.Idempotency(rdb, logger))
+
+    authed.GET("/users/me", h.User.Me)
+
+    // Decks и вложенные карточки
+    decks := authed.Group("/decks")
+    decks.POST("/",                       h.Deck.Create)
+    decks.GET("/",                        h.Deck.List)
+    decks.GET("/:deck_id",                h.Deck.Get)
+    decks.PATCH("/:deck_id",              h.Deck.Update)
+    decks.DELETE("/:deck_id",             h.Deck.Delete)
+    decks.POST("/:deck_id/cards",         h.Card.Create)
+    decks.GET("/:deck_id/cards",          h.Card.List)
+    decks.GET("/:deck_id/cards/:card_id", h.Card.Get)
+    decks.PATCH("/:deck_id/cards/:card_id", h.Card.Update)
+    decks.DELETE("/:deck_id/cards/:card_id", h.Card.Delete)
+
+    // Study
+    study := authed.Group("/study")
+    study.GET("/queue",            h.Review.GetDue)
+    study.POST("/reviews",         h.Review.Submit)
+    study.GET("/history/:card_id", h.Review.History)
+
+    authed.POST("/images/", h.Image.InitiateUpload)
+
+    generations := authed.Group("/generations")
+    generations.POST("",                h.Generation.StartText)
+    generations.POST("/pdf",            h.Generation.StartPDF)
+    generations.GET("",               h.Generation.List)
+    generations.GET("/:generation_id", h.Generation.Get)
+
+    return r
+}
+\end{minted}
+
+% ------------------------------------------------------------------
+
+\section{Промежуточный слой идемпотентности}
+\label{appendix:idempotency}
+
+\begin{minted}[fontsize=\small, breaklines, linenos]{go}
+const idempotencyTTL = 24 * time.Hour
+
+func Idempotency(rdb *redis.Client, logger *zap.Logger) gin.HandlerFunc {
+    return func(c *gin.Context) {
+        // Применяется только к POST и PUT.
+        if c.Request.Method != http.MethodPost &&
+            c.Request.Method != http.MethodPut {
+            c.Next()
+            return
+        }
+
+        key := c.GetHeader("Idempotency-Key")
+        if key == "" {
+            c.Next()
+            return
+        }
+
+        // Ключ включает пользователя, метод и маршрут,
+        // чтобы предотвратить коллизии между разными операциями.
+        userIDVal, _ := c.Get(UserIDKey)
+        redisKey := fmt.Sprintf("idempotency:%v:%s:%s:%s",
+            userIDVal, c.Request.Method, c.FullPath(), key)
+
+        ctx := context.Background()
+        if cached, err := rdb.Get(ctx, redisKey).Result(); err == nil {
+            var resp idempotencyCachedResponse
+            if jsonErr := json.Unmarshal([]byte(cached), &resp); jsonErr == nil {
+                c.JSON(resp.Status, resp.Body)
+                c.Abort()
+                return
+            }
+        }
+
+        blw := &responseBodyWriter{
+            body:           bytes.NewBufferString(""),
+            ResponseWriter: c.Writer,
+        }
+        c.Writer = blw
+        c.Next()
+
+        status := c.Writer.Status()
+        var body interface{}
+        if jsonErr := json.Unmarshal(blw.body.Bytes(), &body); jsonErr != nil {
+            body = blw.body.String()
+        }
+        respToCache := idempotencyCachedResponse{Status: status, Body: body}
+        data, err := json.Marshal(respToCache)
+        if err != nil {
+            logger.Warn("idempotency: marshal failed", zap.Error(err))
+            return
+        }
+        if err := rdb.Set(ctx, redisKey, data, idempotencyTTL).Err(); err != nil {
+            logger.Warn("idempotency: cache write failed", zap.Error(err))
+        }
+    }
+}
+\end{minted}
+
+% ------------------------------------------------------------------
+
+\section{SQL-схема ключевых таблиц}
+\label{appendix:sql}
+
+\begin{minted}[fontsize=\small, breaklines, linenos]{sql}
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+CREATE TABLE users (
+    id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    username      TEXT        NOT NULL,
+    email         TEXT        NOT NULL,
+    password_hash TEXT        NOT NULL,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at    TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX idx_users_email_active
+    ON users (email) WHERE deleted_at IS NULL;
+
+CREATE TABLE refresh_sessions (
+    id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash  TEXT        NOT NULL UNIQUE,
+    user_agent  TEXT,
+    ip_address  TEXT,
+    expires_at  TIMESTAMPTZ NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE decks (
+    id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title       TEXT        NOT NULL,
+    description TEXT,
+    status      TEXT        NOT NULL DEFAULT 'private',
+    version     INT         NOT NULL DEFAULT 1,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at  TIMESTAMPTZ
+);
+CREATE INDEX idx_decks_user_id
+    ON decks (user_id) WHERE deleted_at IS NULL;
+
+CREATE TABLE images (
+    id           UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id      UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    object_name  TEXT        NOT NULL,
+    content_type TEXT        NOT NULL,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX idx_images_object_name
+    ON images (object_name);
+
+CREATE TABLE flashcards (
+    id           UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    deck_id      UUID        NOT NULL REFERENCES decks(id) ON DELETE CASCADE,
+    source_id    UUID        REFERENCES images(id) ON DELETE SET NULL,
+    content      JSONB       NOT NULL,
+    position     INT         NOT NULL DEFAULT 0,
+    is_suspended BOOLEAN     NOT NULL DEFAULT false,
+    version      INT         NOT NULL DEFAULT 1,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at   TIMESTAMPTZ,
+    CONSTRAINT chk_flashcards_content_shape CHECK (
+        jsonb_typeof(content) = 'object' AND
+        jsonb_typeof(content->'front') = 'array' AND
+        jsonb_typeof(content->'back')  = 'array'
+    )
+);
+CREATE INDEX idx_flashcards_deck_id
+    ON flashcards (deck_id) WHERE deleted_at IS NULL;
+CREATE INDEX idx_flashcards_content
+    ON flashcards USING GIN (content);
+
+CREATE TABLE user_cards (
+    id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     UUID        NOT NULL REFERENCES users(id)      ON DELETE CASCADE,
+    card_id     UUID        NOT NULL REFERENCES flashcards(id) ON DELETE CASCADE,
+    state       INT         NOT NULL DEFAULT 0,
+    stability   FLOAT       NOT NULL DEFAULT 0,
+    difficulty  FLOAT       NOT NULL DEFAULT 0,
+    reps        INT         NOT NULL DEFAULT 0,
+    lapses      INT         NOT NULL DEFAULT 0,
+    next_review TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_review TIMESTAMPTZ,
+    version     INT         NOT NULL DEFAULT 1,
+    UNIQUE (user_id, card_id)
+);
+CREATE INDEX idx_user_cards_next_review
+    ON user_cards (user_id, next_review);
+
+CREATE TABLE review_logs (
+    id           UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id      UUID        NOT NULL,
+    card_id      UUID        NOT NULL,
+    user_card_id UUID        NOT NULL,
+    rating       INT         NOT NULL,
+    duration_ms  INT         NOT NULL DEFAULT 0,
+    state        INT         NOT NULL,
+    stability    FLOAT       NOT NULL,
+    difficulty   FLOAT       NOT NULL,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE generations (
+    id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id         UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    deck_id         UUID        REFERENCES decks(id) ON DELETE SET NULL,
+    status          TEXT        NOT NULL DEFAULT 'queued'
+                  CHECK (status IN ('queued', 'extracting', 'generating', 'completed', 'failed', 'cancelled')),
+    requested_count INT         NOT NULL DEFAULT 0,
+    generated_count INT         NOT NULL DEFAULT 0,
+    retry_count     INT         NOT NULL DEFAULT 0,
+    error_message   TEXT,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    started_at      TIMESTAMPTZ,
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    completed_at    TIMESTAMPTZ
+);
+CREATE INDEX idx_generations_user_id
+    ON generations (user_id);
+
+CREATE TABLE generation_cards (
+    id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    generation_id UUID        NOT NULL REFERENCES generations(id) ON DELETE CASCADE,
+    card_id       UUID        NOT NULL REFERENCES flashcards(id) ON DELETE CASCADE,
+    position      INT         NOT NULL DEFAULT 0,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_generation_cards_generation_id
+    ON generation_cards (generation_id);
+\end{minted}
+
+\section{Архив с полным кодом проекта на внешнем носителе}
+\label{appendix:archive}
+
+Вместе с пояснительной запиской передаётся ZIP-архив с исходным кодом SigmaCards. В архив включены backend, мобильный клиент, ML-компонент и сопутствующие файлы запуска.
+
+Для удобства проверки используется следующая укрупнённая структура:
+
+\begin{verbatim}
+SigmaCards.zip
+|
++-- backend/              # Go API, бизнес-логика, интеграции
+|   +-- cmd/
+|   +-- internal/
+|   +-- pkg/
+|   +-- migrations/
+|   +-- proto/
+|   +-- configs/
+|   +-- Dockerfile
+|   +-- docker-compose.yml
+|
++-- flutter_app/          # мобильный клиент Flutter
+|   +-- lib/
+|   +-- assets/
+|   +-- android/
+|   +-- ios/
+|   +-- pubspec.yaml
+|
++-- SIgmaCards-ML/        # OCR/LLM-компонент генерации черновиков
+|   +-- app/
+|   +-- workers/
+|   +-- requirements.txt
+|   +-- Dockerfile
+|
++-- README.md             # краткое описание проекта и запуск
++-- openapi.json          # спецификация REST API
++-- card_generation.proto # gRPC-контракт потоковой генерации
+\end{verbatim}

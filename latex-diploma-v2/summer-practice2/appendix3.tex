@@ -1,0 +1,99 @@
+
+\section{ExternalRateProvider.cs}
+\label{appendix:externalrate}
+
+\begin{minted}[fontsize=\small, breaklines, linenos]{csharp}
+using Microsoft.Extensions.Configuration;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+
+namespace CurrencyExchangeApi.ApplicationLogic
+{
+    public class ExternalRateProvider
+    {
+        private readonly HttpClient _httpClient;
+        private readonly string _apiKey;
+        public ExternalRateProvider(IConfiguration config)
+        {
+            _httpClient = new HttpClient();
+            _apiKey = config["CurrencyFreaks:ApiKey"] ?? throw new Exception("CurrencyFreaks API key not found");
+        }
+
+        // Получить актуальные курсы (base = USD по умолчанию)
+        public async Task<CurrencyFreaksLatestRates?> GetLatestRatesAsync(string? baseCurrency = null, string? symbols = null)
+        {
+            var url = $"https://api.currencyfreaks.com/v2.0/rates/latest?apikey={_apiKey}";
+            if (!string.IsNullOrEmpty(baseCurrency)) url += $"&base={baseCurrency}";
+            if (!string.IsNullOrEmpty(symbols)) url += $"&symbols={symbols}";
+            var resp = await _httpClient.GetAsync(url);
+            if (!resp.IsSuccessStatusCode) return null;
+            var json = await resp.Content.ReadAsStringAsync();
+            return JsonSerializer.Deserialize<CurrencyFreaksLatestRates>(json);
+        }
+
+        // Получить список поддерживаемых валют
+        public async Task<CurrencyFreaksSupported?> GetSupportedCurrenciesAsync()
+        {
+            var url = "https://api.currencyfreaks.com/v2.0/supported-currencies";
+            var resp = await _httpClient.GetAsync(url);
+            if (!resp.IsSuccessStatusCode) return null;
+            var json = await resp.Content.ReadAsStringAsync();
+            return JsonSerializer.Deserialize<CurrencyFreaksSupported>(json);
+        }
+
+        // Конвертация валют (через CurrencyFreaks endpoint)
+        public async Task<CurrencyFreaksConvert?> ConvertAsync(string from, string to, decimal amount)
+        {
+            var url = $"https://api.currencyfreaks.com/v2.0/convert/latest?apikey={_apiKey}&from={from}&to={to}&amount={amount}";
+            var resp = await _httpClient.GetAsync(url);
+            if (!resp.IsSuccessStatusCode) return null;
+            var json = await resp.Content.ReadAsStringAsync();
+            return JsonSerializer.Deserialize<CurrencyFreaksConvert>(json);
+        }
+
+        // Исторические курсы (по дате)
+        public async Task<CurrencyFreaksLatestRates?> GetHistoricalRatesAsync(string date, string? baseCurrency = null, string? symbols = null)
+        {
+            var url = $"https://api.currencyfreaks.com/v2.0/rates/historical?apikey={_apiKey}&date={date}";
+            if (!string.IsNullOrEmpty(baseCurrency)) url += $"&base={baseCurrency}";
+            if (!string.IsNullOrEmpty(symbols)) url += $"&symbols={symbols}";
+            var resp = await _httpClient.GetAsync(url);
+            if (!resp.IsSuccessStatusCode) return null;
+            var json = await resp.Content.ReadAsStringAsync();
+            return JsonSerializer.Deserialize<CurrencyFreaksLatestRates>(json);
+        }
+    }
+
+    // DTO для парсинга JSON-ответов
+    public class CurrencyFreaksLatestRates
+    {
+        public string? date { get; set; }
+        public string? @base { get; set; }
+        public Dictionary<string, string>? rates { get; set; }
+    }
+    public class CurrencyFreaksSupported
+    {
+        public Dictionary<string, CurrencyFreaksCurrency>? supportedCurrenciesMap { get; set; }
+    }
+    public class CurrencyFreaksCurrency
+    {
+        public string? currencyCode { get; set; }
+        public string? currencyName { get; set; }
+        public string? countryCode { get; set; }
+        public string? countryName { get; set; }
+        public string? status { get; set; }
+        public string? icon { get; set; }
+    }
+    public class CurrencyFreaksConvert
+    {
+        public string? date { get; set; }
+        public string? from { get; set; }
+        public string? to { get; set; }
+        public string? rate { get; set; }
+        public string? givenAmount { get; set; }
+        public string? convertedAmount { get; set; }
+    }
+} 
+\end{minted}

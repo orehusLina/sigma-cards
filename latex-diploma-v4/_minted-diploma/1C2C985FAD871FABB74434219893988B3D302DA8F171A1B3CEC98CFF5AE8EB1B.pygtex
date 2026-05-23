@@ -1,0 +1,4 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+GET /api/v1/study/queue?limit=20\PYGZam{}deck\PYGZus{}id=8a2f3b00\PYGZhy{}5b7d\PYGZhy{}4d57\PYGZhy{}a3db\PYGZhy{}4d7a78aa0f19
+Authorization: Bearer \PYGZlt{}access\PYGZus{}token\PYGZgt{}
+\end{Verbatim}

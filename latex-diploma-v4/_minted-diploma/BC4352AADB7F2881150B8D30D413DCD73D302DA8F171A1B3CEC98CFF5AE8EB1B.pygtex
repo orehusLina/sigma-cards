@@ -1,0 +1,5 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+POST /api/v1/generations/pdf
+Authorization: Bearer \PYGZlt{}access\PYGZus{}token\PYGZgt{}
+Content\PYGZhy{}Type: multipart/form\PYGZhy{}data
+\end{Verbatim}

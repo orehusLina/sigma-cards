@@ -1,0 +1,59 @@
+\section{study\_session\_screen.dart(экран обучения)}
+\label{appendix:studysession}
+
+\begin{minted}[fontsize=\small, breaklines, linenos]{csharp}
+class _StudySessionScreenState extends State<StudySessionScreen> {
+    List<DueCard> _cards = [];
+    int _index = 0;
+    bool _flipped = false;
+    DateTime? _start;
+    
+    @override
+    void initState() {
+        super.initState();
+        _loadDueCards();
+    }
+    
+    Future<void> _loadDueCards() async {
+        final res = await ApiService.getDueCards(
+        deckId: widget.deck.id,
+        limit: 100,
+        );
+    
+        setState(() {
+        _cards = (res['cards'] as List)
+            .map((e) => DueCard.fromJson(e))
+            .toList();
+        });
+    }
+    
+    void _flip() {
+        setState(() {
+        _flipped = !_flipped;
+        if (_flipped) _start = DateTime.now();
+        });
+    }
+    
+    Future<void> _review(int rating) async {
+        final card = _cards[_index];
+        final duration = DateTime.now().difference(_start!).inMilliseconds;
+    
+        await ApiService.submitReview(
+        userCardId: card.userCardId,
+        rating: rating,
+        durationMs: duration,
+        );
+    
+        setState(() {
+        _index++;
+        _flipped = false;
+        _start = null;
+        });
+    
+        if (_index >= _cards.length) {
+        widget.onComplete(widget.deck);
+        Navigator.pop(context);
+        }
+    }
+}
+\end{minted}

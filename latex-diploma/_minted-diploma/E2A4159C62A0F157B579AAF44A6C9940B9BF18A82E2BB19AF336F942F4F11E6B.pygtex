@@ -1,0 +1,14 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kd}{static}\PYG{+w}{ }\PYG{n}{Stream}\PYG{o}{\PYGZlt{}}\PYG{n}{CardChunk}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{n}{generateCards}\PYG{p}{(\PYGZob{}}
+\PYG{+w}{  }\PYG{k+kd}{required}\PYG{+w}{ }\PYG{k+kt}{String}\PYG{+w}{ }\PYG{n}{text}\PYG{p}{,}
+\PYG{+w}{  }\PYG{k+kd}{required}\PYG{+w}{ }\PYG{k+kt}{String}\PYG{+w}{ }\PYG{n}{deckId}\PYG{p}{,}
+\PYG{+w}{  }\PYG{k+kt}{int}\PYG{+w}{ }\PYG{n}{targetCount}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m}{10}\PYG{p}{,}
+\PYG{p}{\PYGZcb{})}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k+kd}{final}\PYG{+w}{ }\PYG{n}{request}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{GenerateCardsRequest}\PYG{p}{(}
+\PYG{+w}{    }\PYG{n+nl}{text:}\PYG{+w}{ }\PYG{n}{text}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nl}{deckId:}\PYG{+w}{ }\PYG{n}{deckId}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nl}{targetCount:}\PYG{+w}{ }\PYG{n}{targetCount}\PYG{p}{,}
+\PYG{+w}{  }\PYG{p}{);}
+\PYG{+w}{  }\PYG{k}{return}\PYG{+w}{ }\PYG{n}{client}\PYG{p}{.}\PYG{n}{generateCards}\PYG{p}{(}\PYG{n}{request}\PYG{p}{);}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

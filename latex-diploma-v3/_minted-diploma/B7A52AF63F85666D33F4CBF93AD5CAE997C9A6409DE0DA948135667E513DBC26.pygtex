@@ -1,0 +1,130 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{n}{EXTENSION}\PYG{+w}{ }\PYG{k}{IF}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{EXISTS}\PYG{+w}{ }\PYG{n}{pgcrypto}\PYG{p}{;}
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{n}{EXTENSION}\PYG{+w}{ }\PYG{k}{IF}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{EXISTS}\PYG{+w}{ }\PYG{n}{pg\PYGZus{}trgm}\PYG{p}{;}
+
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{TABLE}\PYG{+w}{ }\PYG{n}{users}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n}{id}\PYG{+w}{            }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{PRIMARY}\PYG{+w}{ }\PYG{k}{KEY}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{gen\PYGZus{}random\PYGZus{}uuid}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{username}\PYG{+w}{      }\PYG{n+nb}{TEXT}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{email}\PYG{+w}{         }\PYG{n+nb}{TEXT}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{password\PYGZus{}hash}\PYG{+w}{ }\PYG{n+nb}{TEXT}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{created\PYGZus{}at}\PYG{+w}{    }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{updated\PYGZus{}at}\PYG{+w}{    }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{deleted\PYGZus{}at}\PYG{+w}{    }\PYG{n}{TIMESTAMPTZ}
+\PYG{p}{);}
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{UNIQUE}\PYG{+w}{ }\PYG{k}{INDEX}\PYG{+w}{ }\PYG{n}{idx\PYGZus{}users\PYGZus{}email\PYGZus{}active}
+\PYG{+w}{    }\PYG{k}{ON}\PYG{+w}{ }\PYG{n}{users}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{email}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{WHERE}\PYG{+w}{ }\PYG{n}{deleted\PYGZus{}at}\PYG{+w}{ }\PYG{k}{IS}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{;}
+
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{TABLE}\PYG{+w}{ }\PYG{n}{refresh\PYGZus{}sessions}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n}{id}\PYG{+w}{          }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{PRIMARY}\PYG{+w}{ }\PYG{k}{KEY}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{gen\PYGZus{}random\PYGZus{}uuid}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{user\PYGZus{}id}\PYG{+w}{     }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{REFERENCES}\PYG{+w}{ }\PYG{n}{users}\PYG{p}{(}\PYG{n}{id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{ON}\PYG{+w}{ }\PYG{k}{DELETE}\PYG{+w}{ }\PYG{k}{CASCADE}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{token\PYGZus{}hash}\PYG{+w}{  }\PYG{n+nb}{TEXT}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{UNIQUE}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{user\PYGZus{}agent}\PYG{+w}{  }\PYG{n+nb}{TEXT}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{ip\PYGZus{}address}\PYG{+w}{  }\PYG{n+nb}{TEXT}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{expires\PYGZus{}at}\PYG{+w}{  }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{created\PYGZus{}at}\PYG{+w}{  }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{()}
+\PYG{p}{);}
+
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{TABLE}\PYG{+w}{ }\PYG{n}{decks}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n}{id}\PYG{+w}{          }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{PRIMARY}\PYG{+w}{ }\PYG{k}{KEY}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{gen\PYGZus{}random\PYGZus{}uuid}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{user\PYGZus{}id}\PYG{+w}{     }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{REFERENCES}\PYG{+w}{ }\PYG{n}{users}\PYG{p}{(}\PYG{n}{id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{ON}\PYG{+w}{ }\PYG{k}{DELETE}\PYG{+w}{ }\PYG{k}{CASCADE}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{title}\PYG{+w}{       }\PYG{n+nb}{TEXT}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{description}\PYG{+w}{ }\PYG{n+nb}{TEXT}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{status}\PYG{+w}{      }\PYG{n+nb}{TEXT}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}private\PYGZsq{}}\PYG{p}{,}
+\PYG{+w}{    }\PYG{k}{version}\PYG{+w}{     }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{created\PYGZus{}at}\PYG{+w}{  }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{updated\PYGZus{}at}\PYG{+w}{  }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{deleted\PYGZus{}at}\PYG{+w}{  }\PYG{n}{TIMESTAMPTZ}
+\PYG{p}{);}
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{INDEX}\PYG{+w}{ }\PYG{n}{idx\PYGZus{}decks\PYGZus{}user\PYGZus{}id}
+\PYG{+w}{    }\PYG{k}{ON}\PYG{+w}{ }\PYG{n}{decks}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{user\PYGZus{}id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{WHERE}\PYG{+w}{ }\PYG{n}{deleted\PYGZus{}at}\PYG{+w}{ }\PYG{k}{IS}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{;}
+
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{TABLE}\PYG{+w}{ }\PYG{n}{images}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n}{id}\PYG{+w}{           }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{PRIMARY}\PYG{+w}{ }\PYG{k}{KEY}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{gen\PYGZus{}random\PYGZus{}uuid}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{user\PYGZus{}id}\PYG{+w}{      }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{REFERENCES}\PYG{+w}{ }\PYG{n}{users}\PYG{p}{(}\PYG{n}{id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{ON}\PYG{+w}{ }\PYG{k}{DELETE}\PYG{+w}{ }\PYG{k}{CASCADE}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{object\PYGZus{}name}\PYG{+w}{  }\PYG{n+nb}{TEXT}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{content\PYGZus{}type}\PYG{+w}{ }\PYG{n+nb}{TEXT}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{created\PYGZus{}at}\PYG{+w}{   }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{()}
+\PYG{p}{);}
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{UNIQUE}\PYG{+w}{ }\PYG{k}{INDEX}\PYG{+w}{ }\PYG{n}{idx\PYGZus{}images\PYGZus{}object\PYGZus{}name}
+\PYG{+w}{    }\PYG{k}{ON}\PYG{+w}{ }\PYG{n}{images}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{object\PYGZus{}name}\PYG{p}{);}
+
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{TABLE}\PYG{+w}{ }\PYG{n}{flashcards}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n}{id}\PYG{+w}{           }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{PRIMARY}\PYG{+w}{ }\PYG{k}{KEY}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{gen\PYGZus{}random\PYGZus{}uuid}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{deck\PYGZus{}id}\PYG{+w}{      }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{REFERENCES}\PYG{+w}{ }\PYG{n}{decks}\PYG{p}{(}\PYG{n}{id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{ON}\PYG{+w}{ }\PYG{k}{DELETE}\PYG{+w}{ }\PYG{k}{CASCADE}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{source\PYGZus{}id}\PYG{+w}{    }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{REFERENCES}\PYG{+w}{ }\PYG{n}{images}\PYG{p}{(}\PYG{n}{id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{ON}\PYG{+w}{ }\PYG{k}{DELETE}\PYG{+w}{ }\PYG{k}{SET}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{content}\PYG{+w}{      }\PYG{n}{JSONB}\PYG{+w}{       }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{k}{position}\PYG{+w}{     }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{is\PYGZus{}suspended}\PYG{+w}{ }\PYG{n+nb}{BOOLEAN}\PYG{+w}{     }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{k}{false}\PYG{p}{,}
+\PYG{+w}{    }\PYG{k}{version}\PYG{+w}{      }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{created\PYGZus{}at}\PYG{+w}{   }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{updated\PYGZus{}at}\PYG{+w}{   }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{deleted\PYGZus{}at}\PYG{+w}{   }\PYG{n}{TIMESTAMPTZ}\PYG{p}{,}
+\PYG{+w}{    }\PYG{k}{CONSTRAINT}\PYG{+w}{ }\PYG{n}{chk\PYGZus{}flashcards\PYGZus{}content\PYGZus{}shape}\PYG{+w}{ }\PYG{k}{CHECK}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{        }\PYG{n}{jsonb\PYGZus{}typeof}\PYG{p}{(}\PYG{n}{content}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}object\PYGZsq{}}\PYG{+w}{ }\PYG{k}{AND}
+\PYG{+w}{        }\PYG{n}{jsonb\PYGZus{}typeof}\PYG{p}{(}\PYG{n}{content}\PYG{o}{\PYGZhy{}\PYGZgt{}}\PYG{l+s+s1}{\PYGZsq{}front\PYGZsq{}}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}array\PYGZsq{}}\PYG{+w}{ }\PYG{k}{AND}
+\PYG{+w}{        }\PYG{n}{jsonb\PYGZus{}typeof}\PYG{p}{(}\PYG{n}{content}\PYG{o}{\PYGZhy{}\PYGZgt{}}\PYG{l+s+s1}{\PYGZsq{}back\PYGZsq{}}\PYG{p}{)}\PYG{+w}{  }\PYG{o}{=}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}array\PYGZsq{}}
+\PYG{+w}{    }\PYG{p}{)}
+\PYG{p}{);}
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{INDEX}\PYG{+w}{ }\PYG{n}{idx\PYGZus{}flashcards\PYGZus{}deck\PYGZus{}id}
+\PYG{+w}{    }\PYG{k}{ON}\PYG{+w}{ }\PYG{n}{flashcards}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{deck\PYGZus{}id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{WHERE}\PYG{+w}{ }\PYG{n}{deleted\PYGZus{}at}\PYG{+w}{ }\PYG{k}{IS}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{;}
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{INDEX}\PYG{+w}{ }\PYG{n}{idx\PYGZus{}flashcards\PYGZus{}content}
+\PYG{+w}{    }\PYG{k}{ON}\PYG{+w}{ }\PYG{n}{flashcards}\PYG{+w}{ }\PYG{k}{USING}\PYG{+w}{ }\PYG{n}{GIN}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{content}\PYG{p}{);}
+
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{TABLE}\PYG{+w}{ }\PYG{n}{user\PYGZus{}cards}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n}{id}\PYG{+w}{          }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{PRIMARY}\PYG{+w}{ }\PYG{k}{KEY}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{gen\PYGZus{}random\PYGZus{}uuid}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{user\PYGZus{}id}\PYG{+w}{     }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{REFERENCES}\PYG{+w}{ }\PYG{n}{users}\PYG{p}{(}\PYG{n}{id}\PYG{p}{)}\PYG{+w}{      }\PYG{k}{ON}\PYG{+w}{ }\PYG{k}{DELETE}\PYG{+w}{ }\PYG{k}{CASCADE}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{card\PYGZus{}id}\PYG{+w}{     }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{REFERENCES}\PYG{+w}{ }\PYG{n}{flashcards}\PYG{p}{(}\PYG{n}{id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{ON}\PYG{+w}{ }\PYG{k}{DELETE}\PYG{+w}{ }\PYG{k}{CASCADE}\PYG{p}{,}
+\PYG{+w}{    }\PYG{k}{state}\PYG{+w}{       }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{stability}\PYG{+w}{   }\PYG{n+nb}{FLOAT}\PYG{+w}{       }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{difficulty}\PYG{+w}{  }\PYG{n+nb}{FLOAT}\PYG{+w}{       }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{reps}\PYG{+w}{        }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{lapses}\PYG{+w}{      }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{next\PYGZus{}review}\PYG{+w}{ }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{last\PYGZus{}review}\PYG{+w}{ }\PYG{n}{TIMESTAMPTZ}\PYG{p}{,}
+\PYG{+w}{    }\PYG{k}{version}\PYG{+w}{     }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{,}
+\PYG{+w}{    }\PYG{k}{UNIQUE}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{user\PYGZus{}id}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{card\PYGZus{}id}\PYG{p}{)}
+\PYG{p}{);}
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{INDEX}\PYG{+w}{ }\PYG{n}{idx\PYGZus{}user\PYGZus{}cards\PYGZus{}next\PYGZus{}review}
+\PYG{+w}{    }\PYG{k}{ON}\PYG{+w}{ }\PYG{n}{user\PYGZus{}cards}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{user\PYGZus{}id}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{next\PYGZus{}review}\PYG{p}{);}
+
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{TABLE}\PYG{+w}{ }\PYG{n}{review\PYGZus{}logs}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n}{id}\PYG{+w}{           }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{PRIMARY}\PYG{+w}{ }\PYG{k}{KEY}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{gen\PYGZus{}random\PYGZus{}uuid}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{user\PYGZus{}id}\PYG{+w}{      }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{card\PYGZus{}id}\PYG{+w}{      }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{user\PYGZus{}card\PYGZus{}id}\PYG{+w}{ }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{rating}\PYG{+w}{       }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{duration\PYGZus{}ms}\PYG{+w}{  }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{k}{state}\PYG{+w}{        }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{stability}\PYG{+w}{    }\PYG{n+nb}{FLOAT}\PYG{+w}{       }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{difficulty}\PYG{+w}{   }\PYG{n+nb}{FLOAT}\PYG{+w}{       }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{created\PYGZus{}at}\PYG{+w}{   }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{()}
+\PYG{p}{);}
+
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{TABLE}\PYG{+w}{ }\PYG{n}{generations}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n}{id}\PYG{+w}{              }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{PRIMARY}\PYG{+w}{ }\PYG{k}{KEY}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{gen\PYGZus{}random\PYGZus{}uuid}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{user\PYGZus{}id}\PYG{+w}{         }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{REFERENCES}\PYG{+w}{ }\PYG{n}{users}\PYG{p}{(}\PYG{n}{id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{ON}\PYG{+w}{ }\PYG{k}{DELETE}\PYG{+w}{ }\PYG{k}{CASCADE}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{deck\PYGZus{}id}\PYG{+w}{         }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{REFERENCES}\PYG{+w}{ }\PYG{n}{decks}\PYG{p}{(}\PYG{n}{id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{ON}\PYG{+w}{ }\PYG{k}{DELETE}\PYG{+w}{ }\PYG{k}{SET}\PYG{+w}{ }\PYG{k}{NULL}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{status}\PYG{+w}{          }\PYG{n+nb}{TEXT}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}queued\PYGZsq{}}
+\PYG{+w}{                  }\PYG{k}{CHECK}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{status}\PYG{+w}{ }\PYG{k}{IN}\PYG{+w}{ }\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}queued\PYGZsq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}extracting\PYGZsq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}generating\PYGZsq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}completed\PYGZsq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}failed\PYGZsq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{l+s+s1}{\PYGZsq{}cancelled\PYGZsq{}}\PYG{p}{)),}
+\PYG{+w}{    }\PYG{n}{requested\PYGZus{}count}\PYG{+w}{ }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{generated\PYGZus{}count}\PYG{+w}{ }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{retry\PYGZus{}count}\PYG{+w}{     }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{error\PYGZus{}message}\PYG{+w}{   }\PYG{n+nb}{TEXT}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{created\PYGZus{}at}\PYG{+w}{      }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{started\PYGZus{}at}\PYG{+w}{      }\PYG{n}{TIMESTAMPTZ}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{updated\PYGZus{}at}\PYG{+w}{      }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{completed\PYGZus{}at}\PYG{+w}{    }\PYG{n}{TIMESTAMPTZ}
+\PYG{p}{);}
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{INDEX}\PYG{+w}{ }\PYG{n}{idx\PYGZus{}generations\PYGZus{}user\PYGZus{}id}
+\PYG{+w}{    }\PYG{k}{ON}\PYG{+w}{ }\PYG{n}{generations}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{user\PYGZus{}id}\PYG{p}{);}
+
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{TABLE}\PYG{+w}{ }\PYG{n}{generation\PYGZus{}cards}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n}{id}\PYG{+w}{            }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{PRIMARY}\PYG{+w}{ }\PYG{k}{KEY}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{gen\PYGZus{}random\PYGZus{}uuid}\PYG{p}{(),}
+\PYG{+w}{    }\PYG{n}{generation\PYGZus{}id}\PYG{+w}{ }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{REFERENCES}\PYG{+w}{ }\PYG{n}{generations}\PYG{p}{(}\PYG{n}{id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{ON}\PYG{+w}{ }\PYG{k}{DELETE}\PYG{+w}{ }\PYG{k}{CASCADE}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{card\PYGZus{}id}\PYG{+w}{       }\PYG{n}{UUID}\PYG{+w}{        }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{REFERENCES}\PYG{+w}{ }\PYG{n}{flashcards}\PYG{p}{(}\PYG{n}{id}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{ON}\PYG{+w}{ }\PYG{k}{DELETE}\PYG{+w}{ }\PYG{k}{CASCADE}\PYG{p}{,}
+\PYG{+w}{    }\PYG{k}{position}\PYG{+w}{      }\PYG{n+nb}{INT}\PYG{+w}{         }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{created\PYGZus{}at}\PYG{+w}{    }\PYG{n}{TIMESTAMPTZ}\PYG{+w}{ }\PYG{k}{NOT}\PYG{+w}{ }\PYG{k}{NULL}\PYG{+w}{ }\PYG{k}{DEFAULT}\PYG{+w}{ }\PYG{n}{now}\PYG{p}{()}
+\PYG{p}{);}
+\PYG{k}{CREATE}\PYG{+w}{ }\PYG{k}{INDEX}\PYG{+w}{ }\PYG{n}{idx\PYGZus{}generation\PYGZus{}cards\PYGZus{}generation\PYGZus{}id}
+\PYG{+w}{    }\PYG{k}{ON}\PYG{+w}{ }\PYG{n}{generation\PYGZus{}cards}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{generation\PYGZus{}id}\PYG{p}{);}
+\end{Verbatim}

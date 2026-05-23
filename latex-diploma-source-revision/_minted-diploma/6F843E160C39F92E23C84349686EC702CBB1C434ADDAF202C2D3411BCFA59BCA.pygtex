@@ -1,0 +1,8 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kd}{service}\PYG{+w}{ }\PYG{n}{CardGenerationService}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{rpc}\PYG{+w}{ }\PYG{n}{StreamGenerateCards}\PYG{p}{(}\PYG{n}{stream}\PYG{+w}{ }\PYG{n}{CardRequest}\PYG{p}{)}
+\PYG{+w}{        }\PYG{k}{returns}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{stream}\PYG{+w}{ }\PYG{n}{CardResponse}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}
+\PYG{k+kd}{message}\PYG{+w}{ }\PYG{n+nc}{CardRequest}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{k+kt}{string}\PYG{+w}{ }\PYG{n+na}{text}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{;}\PYG{+w}{ }\PYG{k+kt}{string}\PYG{+w}{ }\PYG{n+na}{request\PYGZus{}id}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{2}\PYG{p}{;}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}
+\PYG{k+kd}{message}\PYG{+w}{ }\PYG{n+nc}{CardResponse}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{k+kt}{string}\PYG{+w}{ }\PYG{n+na}{front}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{;}\PYG{+w}{ }\PYG{k+kt}{string}\PYG{+w}{ }\PYG{n+na}{back}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{2}\PYG{p}{;}\PYG{+w}{ }\PYG{k+kt}{int32}\PYG{+w}{ }\PYG{n+na}{index}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{3}\PYG{p}{;}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

@@ -1,0 +1,8 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{public}\PYG{+w}{ }\PYG{n}{Task}\PYG{o}{\PYGZlt{}}\PYG{n}{List}\PYG{o}{\PYGZlt{}}\PYG{n}{RateHistory}\PYG{o}{\PYGZgt{}\PYGZgt{}}\PYG{+w}{ }\PYG{n}{GetHistoryAsync}\PYG{p}{(}\PYG{k+kt}{string}\PYG{+w}{ }\PYG{n}{code}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{DateTime}\PYG{+w}{ }\PYG{k}{from}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k}{return}\PYG{+w}{ }\PYG{n}{\PYGZus{}db}\PYG{p}{.}\PYG{n}{RateHistories}
+\PYG{+w}{    }\PYG{p}{.}\PYG{n}{Where}\PYG{p}{(}\PYG{n}{h}\PYG{+w}{ }\PYG{o}{=\PYGZgt{}}\PYG{+w}{ }\PYG{n}{h}\PYG{p}{.}\PYG{n}{ExchangeRate}\PYG{p}{.}\PYG{n}{TargetCurrency}\PYG{p}{.}\PYG{n}{Code}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{n}{code}\PYG{+w}{ }\PYG{o}{\PYGZam{}\PYGZam{}}\PYG{+w}{ }\PYG{n}{h}\PYG{p}{.}\PYG{n}{RateDate}\PYG{+w}{ }\PYG{o}{\PYGZgt{}=}\PYG{+w}{ }\PYG{k}{from}\PYG{p}{)}
+\PYG{+w}{    }\PYG{p}{.}\PYG{n}{OrderBy}\PYG{p}{(}\PYG{n}{h}\PYG{+w}{ }\PYG{o}{=\PYGZgt{}}\PYG{+w}{ }\PYG{n}{h}\PYG{p}{.}\PYG{n}{RateDate}\PYG{p}{)}
+\PYG{+w}{    }\PYG{p}{.}\PYG{n}{ToListAsync}\PYG{p}{();}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

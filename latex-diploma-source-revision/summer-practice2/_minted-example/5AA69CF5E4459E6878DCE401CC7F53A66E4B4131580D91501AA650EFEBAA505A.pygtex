@@ -1,0 +1,16 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{c+c1}{// Graph.cpp}
+\PYG{n}{Graph}\PYG{+w}{ }\PYG{n+nf}{Graph::removeUnpairedEdges}\PYG{p}{()}\PYG{+w}{ }\PYG{k}{const}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n}{Graph}\PYG{+w}{ }\PYG{n}{newGraph}\PYG{p}{(}\PYG{n}{isDirected}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{isWeighted}\PYG{p}{);}
+\PYG{+w}{    }\PYG{k}{for}\PYG{+w}{ }\PYG{p}{(}\PYG{k}{const}\PYG{+w}{ }\PYG{k}{auto}\PYG{o}{\PYGZam{}}\PYG{+w}{ }\PYG{p}{[}\PYG{n}{from}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{neighbors}\PYG{p}{]}\PYG{+w}{ }\PYG{o}{:}\PYG{+w}{ }\PYG{n}{adjacencyList}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{k}{for}\PYG{+w}{ }\PYG{p}{(}\PYG{k}{const}\PYG{+w}{ }\PYG{k}{auto}\PYG{o}{\PYGZam{}}\PYG{+w}{ }\PYG{p}{[}\PYG{n}{to}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{weight}\PYG{p}{]}\PYG{+w}{ }\PYG{o}{:}\PYG{+w}{ }\PYG{n}{neighbors}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{isDirected}\PYG{+w}{ }\PYG{o}{\PYGZam{}\PYGZam{}}\PYG{+w}{ }\PYG{n}{adjacencyList}\PYG{p}{.}\PYG{n}{count}\PYG{p}{(}\PYG{n}{to}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{\PYGZam{}\PYGZam{}}\PYG{+w}{ }\PYG{n}{adjacencyList}\PYG{p}{.}\PYG{n}{at}\PYG{p}{(}\PYG{n}{to}\PYG{p}{).}\PYG{n}{count}\PYG{p}{(}\PYG{n}{from}\PYG{p}{))}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{                }\PYG{n}{newGraph}\PYG{p}{.}\PYG{n}{addVertex}\PYG{p}{(}\PYG{n}{from}\PYG{p}{);}
+\PYG{+w}{                }\PYG{n}{newGraph}\PYG{p}{.}\PYG{n}{addVertex}\PYG{p}{(}\PYG{n}{to}\PYG{p}{);}
+\PYG{+w}{                }\PYG{n}{newGraph}\PYG{p}{.}\PYG{n}{addEdge}\PYG{p}{(}\PYG{n}{from}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{to}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{weight}\PYG{p}{);}
+\PYG{+w}{            }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n}{newGraph}\PYG{p}{;}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

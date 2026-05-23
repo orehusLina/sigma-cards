@@ -1,0 +1,6 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{n}{builder}\PYG{p}{.}\PYG{n}{Services}\PYG{p}{.}\PYG{n}{AddScoped}\PYG{o}{\PYGZlt{}}\PYG{n}{IRateService}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{RateService}\PYG{o}{\PYGZgt{}}\PYG{p}{();}
+\PYG{n}{builder}\PYG{p}{.}\PYG{n}{Services}\PYG{p}{.}\PYG{n}{AddScoped}\PYG{o}{\PYGZlt{}}\PYG{n}{ICurrencyService}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{CurrencyService}\PYG{o}{\PYGZgt{}}\PYG{p}{();}
+\PYG{n}{builder}\PYG{p}{.}\PYG{n}{Services}\PYG{p}{.}\PYG{n}{AddScoped}\PYG{o}{\PYGZlt{}}\PYG{n}{IHistoryService}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{HistoryService}\PYG{o}{\PYGZgt{}}\PYG{p}{();}
+\PYG{n}{builder}\PYG{p}{.}\PYG{n}{Services}\PYG{p}{.}\PYG{n}{AddScoped}\PYG{o}{\PYGZlt{}}\PYG{n}{IExternalRateProvider}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{ExternalRateProvider}\PYG{o}{\PYGZgt{}}\PYG{p}{();}
+\end{Verbatim}

@@ -1,0 +1,36 @@
+
+\section{Архив с полным кодом проекта}
+\label{appendix:main}
+
+В приложенном ZIP-архиве содержится полный исходный код разработанной системы конвертации валют, включающий клиентскую часть (Angular) и серверную часть (.NET Core API).
+
+Архив имеет следующую структуру:
+
+\begin{verbatim}
+CurrencyExchangeProject.zip
+|
++-- currency-app/                        # фронтенд (Angular SPA)
+|   +-- src/
+|   |   +-- app/
+|   |   |   +-- components/             # UI-компоненты
+|   |   |   +-- pages/                  # страницы приложения
+|   |   |   +-- services/               # сервисы для работы с API
+|   |   |   +-- app.routes.ts           # маршрутизация
+|   |   |   +-- app.config.ts           # глобальная конфигурация
+|   |   |   +-- main.ts                 # точка входа фронтенда
+|   |   +-- index.html
+|   |   +-- styles.scss
+|   +-- angular.json                    # конфигурация сборки Angular
+|   +-- package.json                    # зависимости и npm-скрипты
+|   +-- tsconfig.json                   # конфигурация TypeScript
++-- CurrencyExchangeAPI/                # бэкенд (ASP.NET Core Web API)
+    +-- ApiEndpoints/                   # контроллеры (REST API)
+    +-- ApplicationLogic/               # бизнес-логика (сервисы)
+    +-- DataAccess/                     # репозитории и работа с БД
+    |   +-- AppDbContext.cs             # контекст базы данных
+    +-- Domain/                         # доменные модели
+    +-- Migrations/                     # миграции базы данных
+    +-- appsettings.json                # конфигурация
+    +-- Program.cs                      # точка входа и DI-регистрация
+    +-- CurrencyExchangeApi.csproj      # файл проекта .NET
+\end{verbatim}

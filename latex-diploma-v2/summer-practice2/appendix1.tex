@@ -1,0 +1,35 @@
+\appendix
+\section{RateController.cs (серверный контроллер)}
+\label{appendix:ratecontroller}
+
+\begin{minted}[fontsize=\small, breaklines, linenos]{csharp}
+using Microsoft.AspNetCore.Mvc;
+using CurrencyExchangeApi.ApplicationLogic;
+namespace CurrencyExchangeApi.ApiEndpoints
+{
+    [ApiController]
+    [Route("api/rates")]
+    public class RateController : ControllerBase
+    {
+        private readonly ExternalRateProvider _externalRateProvider;
+        public RateController(ExternalRateProvider externalRateProvider)
+        {
+            _externalRateProvider = externalRateProvider;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll([FromQuery] string? baseCurrency = null, [FromQuery] string? symbols = null)
+        {
+            var result = await _externalRateProvider.GetLatestRatesAsync(baseCurrency, symbols);
+            if (result == null) return StatusCode(502, "CurrencyFreaks API error");
+            return Ok(new { date = result.date, baseCurrency = result.@base, rates = result.rates });
+        }
+
+        [HttpGet("historical")]
+        public async Task<IActionResult> GetHistorical([FromQuery] string date, [FromQuery] string? baseCurrency = null, [FromQuery] string? symbols = null)
+        {
+            var result = await _externalRateProvider.GetHistoricalRatesAsync(date, baseCurrency, symbols);
+            if (result == null) return StatusCode(502, "CurrencyFreaks API error");
+            return Ok(new { date = result.date, baseCurrency = result.@base, rates = result.rates });
+}}}
+\end{minted}

@@ -1,0 +1,5 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{using}\PYG{+w}{ }\PYG{n+nn}{var}\PYG{+w}{ }\PYG{n}{http}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{new}\PYG{+w}{ }\PYG{n}{HttpClient}\PYG{p}{();}
+\PYG{k+kt}{var}\PYG{+w}{ }\PYG{n}{json}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{await}\PYG{+w}{ }\PYG{n}{http}\PYG{p}{.}\PYG{n}{GetStringAsync}\PYG{p}{(}\PYG{n}{url}\PYG{p}{);}
+\PYG{k}{return}\PYG{+w}{ }\PYG{n}{JsonSerializer}\PYG{p}{.}\PYG{n}{Deserialize}\PYG{o}{\PYGZlt{}}\PYG{n}{ExternalRateResponse}\PYG{o}{\PYGZgt{}}\PYG{p}{(}\PYG{n}{json}\PYG{p}{);}
+\end{Verbatim}

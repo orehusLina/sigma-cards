@@ -1,0 +1,7 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{n+na}{[HttpGet(\PYGZdq{}rates\PYGZdq{})]}
+\PYG{k}{public}\PYG{+w}{ }\PYG{k}{async}\PYG{+w}{ }\PYG{n}{Task}\PYG{o}{\PYGZlt{}}\PYG{n}{IActionResult}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{n}{GetRates}\PYG{p}{()}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k+kt}{var}\PYG{+w}{ }\PYG{n}{rates}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{await}\PYG{+w}{ }\PYG{n}{\PYGZus{}rateService}\PYG{p}{.}\PYG{n}{GetAllRatesAsync}\PYG{p}{();}
+\PYG{+w}{  }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nf}{Ok}\PYG{p}{(}\PYG{n}{rates}\PYG{p}{);}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

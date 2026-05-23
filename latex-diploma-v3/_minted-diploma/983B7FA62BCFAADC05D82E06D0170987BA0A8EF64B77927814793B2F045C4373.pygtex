@@ -1,0 +1,4 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+k6\PYG{+w}{ }run\PYG{+w}{ }\PYGZhy{}\PYGZhy{}summary\PYGZhy{}export\PYG{+w}{ }loadtests/results/stages\PYGZhy{}summary.json\PYG{+w}{ }\PYG{l+s+se}{\PYGZbs{}}
+\PYG{+w}{       }loadtests/load.js
+\end{Verbatim}

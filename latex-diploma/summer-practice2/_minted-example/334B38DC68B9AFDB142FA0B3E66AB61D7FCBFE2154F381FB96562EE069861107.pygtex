@@ -1,0 +1,7 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{n+nx}{it}\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}component should be created\PYGZsq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{p}{()}\PYG{+w}{ }\PYG{p}{=\PYGZgt{}}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{fixture}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n+nx}{TestBed}\PYG{p}{.}\PYG{n+nx}{createComponent}\PYG{p}{(}\PYG{n+nx}{ExchangeListComponent}\PYG{p}{);}
+\PYG{+w}{  }\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{component}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n+nx}{fixture}\PYG{p}{.}\PYG{n+nx}{componentInstance}\PYG{p}{;}
+\PYG{+w}{  }\PYG{n+nx}{expect}\PYG{p}{(}\PYG{n+nx}{component}\PYG{p}{).}\PYG{n+nx}{toBeTruthy}\PYG{p}{();}
+\PYG{p}{\PYGZcb{});}
+\end{Verbatim}

@@ -1,0 +1,6 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+handler \PYGZhy{}\PYGZgt{} service \PYGZhy{}\PYGZgt{} repository interface \PYGZhy{}\PYGZgt{} repository/gorm
+service \PYGZhy{}\PYGZgt{} pkg/fsrs
+handler \PYGZhy{}\PYGZgt{} middleware/auth, middleware/idempotency
+service/integration \PYGZhy{}\PYGZgt{} kafka, grpc
+\end{Verbatim}

@@ -1,0 +1,31 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kd}{func}\PYG{+w}{ }\PYG{n+nx}{IdempotencyMiddleware}\PYG{p}{(}\PYG{n+nx}{cache}\PYG{+w}{ }\PYG{n+nx}{redis}\PYG{p}{.}\PYG{n+nx}{Cmdable}\PYG{p}{)}\PYG{+w}{ }\PYG{n+nx}{gin}\PYG{p}{.}\PYG{n+nx}{HandlerFunc}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{k+kd}{func}\PYG{p}{(}\PYG{n+nx}{c}\PYG{+w}{ }\PYG{o}{*}\PYG{n+nx}{gin}\PYG{p}{.}\PYG{n+nx}{Context}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Request}\PYG{p}{.}\PYG{n+nx}{Method}\PYG{+w}{ }\PYG{o}{!=}\PYG{+w}{ }\PYG{n+nx}{http}\PYG{p}{.}\PYG{n+nx}{MethodPost}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Next}\PYG{p}{()}
+\PYG{+w}{            }\PYG{k}{return}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{        }\PYG{n+nx}{key}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{GetHeader}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}Idempotency\PYGZhy{}Key\PYGZdq{}}\PYG{p}{)}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{key}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}\PYGZdq{}}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Next}\PYG{p}{()}
+\PYG{+w}{            }\PYG{k}{return}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{        }\PYG{n+nx}{cacheKey}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}idem:\PYGZdq{}}\PYG{+w}{ }\PYG{o}{+}\PYG{+w}{ }\PYG{n+nx}{key}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{raw}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{err}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{cache}\PYG{p}{.}\PYG{n+nx}{Get}\PYG{p}{(}\PYG{n+nx}{c}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{cacheKey}\PYG{p}{).}\PYG{n+nx}{Bytes}\PYG{p}{();}\PYG{+w}{ }\PYG{n+nx}{err}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{k+kc}{nil}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Data}\PYG{p}{(}\PYG{n+nx}{http}\PYG{p}{.}\PYG{n+nx}{StatusOK}\PYG{p}{,}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}application/json\PYGZdq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{raw}\PYG{p}{)}
+\PYG{+w}{            }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Abort}\PYG{p}{()}
+\PYG{+w}{            }\PYG{k}{return}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{        }\PYG{n+nx}{rw}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{o}{\PYGZam{}}\PYG{n+nx}{captureWriter}\PYG{p}{\PYGZob{}}\PYG{n+nx}{ResponseWriter}\PYG{p}{:}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Writer}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{body}\PYG{p}{:}\PYG{+w}{ }\PYG{n+nx}{bytes}\PYG{p}{.}\PYG{n+nx}{NewBuffer}\PYG{p}{(}\PYG{k+kc}{nil}\PYG{p}{)\PYGZcb{}}
+\PYG{+w}{        }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Writer}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{rw}
+\PYG{+w}{        }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Next}\PYG{p}{()}
+
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Writer}\PYG{p}{.}\PYG{n+nx}{Status}\PYG{p}{()}\PYG{+w}{ }\PYG{o}{\PYGZgt{}=}\PYG{+w}{ }\PYG{l+m+mi}{200}\PYG{+w}{ }\PYG{o}{\PYGZam{}\PYGZam{}}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Writer}\PYG{p}{.}\PYG{n+nx}{Status}\PYG{p}{()}\PYG{+w}{ }\PYG{p}{\PYGZlt{}}\PYG{+w}{ }\PYG{l+m+mi}{300}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{\PYGZus{}}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{cache}\PYG{p}{.}\PYG{n+nx}{Set}\PYG{p}{(}\PYG{n+nx}{c}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{cacheKey}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{rw}\PYG{p}{.}\PYG{n+nx}{body}\PYG{p}{.}\PYG{n+nx}{Bytes}\PYG{p}{(),}\PYG{+w}{ }\PYG{l+m+mi}{24}\PYG{o}{*}\PYG{n+nx}{time}\PYG{p}{.}\PYG{n+nx}{Hour}\PYG{p}{).}\PYG{n+nx}{Err}\PYG{p}{()}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

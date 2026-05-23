@@ -1,0 +1,155 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{c+c1}{// Package fsrs implements a lightweight DSR scheduler based on FSRS.}
+\PYG{k+kn}{package}\PYG{+w}{ }\PYG{n+nx}{fsrs}
+
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{l+s}{\PYGZdq{}math\PYGZdq{}}
+\PYG{+w}{    }\PYG{l+s}{\PYGZdq{}time\PYGZdq{}}
+\PYG{p}{)}
+
+\PYG{c+c1}{// Card states}
+\PYG{k+kd}{const}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n+nx}{StateNew}\PYG{+w}{        }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{0}
+\PYG{+w}{    }\PYG{n+nx}{StateLearning}\PYG{+w}{   }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{1}
+\PYG{+w}{    }\PYG{n+nx}{StateReview}\PYG{+w}{     }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{2}
+\PYG{+w}{    }\PYG{n+nx}{StateRelearning}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{3}
+\PYG{p}{)}
+
+\PYG{c+c1}{// Ratings}
+\PYG{k+kd}{const}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n+nx}{RatingAgain}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{1}
+\PYG{+w}{    }\PYG{n+nx}{RatingHard}\PYG{+w}{  }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{2}
+\PYG{+w}{    }\PYG{n+nx}{RatingGood}\PYG{+w}{  }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{3}
+\PYG{+w}{    }\PYG{n+nx}{RatingEasy}\PYG{+w}{  }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{4}
+\PYG{p}{)}
+
+\PYG{k+kd}{const}\PYG{+w}{ }\PYG{p}{(}
+\PYG{+w}{    }\PYG{n+nx}{factor}\PYG{+w}{      }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mf}{19.0}\PYG{+w}{ }\PYG{o}{/}\PYG{+w}{ }\PYG{l+m+mf}{81.0}
+\PYG{+w}{    }\PYG{n+nx}{rTarget}\PYG{+w}{     }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mf}{0.9}
+\PYG{+w}{    }\PYG{n+nx}{decayFactor}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{0.5}
+\PYG{p}{)}
+
+\PYG{k+kd}{var}\PYG{+w}{ }\PYG{n+nx}{initStability}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{k+kd}{map}\PYG{p}{[}\PYG{k+kt}{int}\PYG{p}{]}\PYG{k+kt}{float64}\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n+nx}{RatingAgain}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m+mf}{0.4}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nx}{RatingHard}\PYG{p}{:}\PYG{+w}{  }\PYG{l+m+mf}{1.18}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nx}{RatingGood}\PYG{p}{:}\PYG{+w}{  }\PYG{l+m+mf}{3.44}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nx}{RatingEasy}\PYG{p}{:}\PYG{+w}{  }\PYG{l+m+mf}{9.03}\PYG{p}{,}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{k+kd}{var}\PYG{+w}{ }\PYG{n+nx}{stabilityW}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{k+kd}{map}\PYG{p}{[}\PYG{k+kt}{int}\PYG{p}{]}\PYG{k+kt}{float64}\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n+nx}{RatingHard}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m+mf}{1.1}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nx}{RatingGood}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m+mf}{1.0}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n+nx}{RatingEasy}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m+mf}{1.3}\PYG{p}{,}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{k+kd}{type}\PYG{+w}{ }\PYG{n+nx}{CardState}\PYG{+w}{ }\PYG{k+kd}{struct}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n+nx}{State}\PYG{+w}{      }\PYG{k+kt}{int}
+\PYG{+w}{    }\PYG{n+nx}{Stability}\PYG{+w}{  }\PYG{k+kt}{float64}
+\PYG{+w}{    }\PYG{n+nx}{Difficulty}\PYG{+w}{ }\PYG{k+kt}{float64}
+\PYG{+w}{    }\PYG{n+nx}{Reps}\PYG{+w}{       }\PYG{k+kt}{int}
+\PYG{+w}{    }\PYG{n+nx}{Lapses}\PYG{+w}{     }\PYG{k+kt}{int}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{k+kd}{type}\PYG{+w}{ }\PYG{n+nx}{ReviewResult}\PYG{+w}{ }\PYG{k+kd}{struct}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n+nx}{NewState}\PYG{+w}{   }\PYG{k+kt}{int}
+\PYG{+w}{    }\PYG{n+nx}{Stability}\PYG{+w}{  }\PYG{k+kt}{float64}
+\PYG{+w}{    }\PYG{n+nx}{Difficulty}\PYG{+w}{ }\PYG{k+kt}{float64}
+\PYG{+w}{    }\PYG{n+nx}{Reps}\PYG{+w}{       }\PYG{k+kt}{int}
+\PYG{+w}{    }\PYG{n+nx}{Lapses}\PYG{+w}{     }\PYG{k+kt}{int}
+\PYG{+w}{    }\PYG{n+nx}{NextDue}\PYG{+w}{    }\PYG{n+nx}{time}\PYG{p}{.}\PYG{n+nx}{Time}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{c+c1}{// Retrievability возвращает R(t,S) — вероятность воспроизведения через t дней.}
+\PYG{k+kd}{func}\PYG{+w}{ }\PYG{n+nx}{Retrievability}\PYG{p}{(}\PYG{n+nx}{elapsedDays}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{stability}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{p}{)}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{stability}\PYG{+w}{ }\PYG{o}{\PYGZlt{}=}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{k}{return}\PYG{+w}{ }\PYG{l+m+mi}{0}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nx}{math}\PYG{p}{.}\PYG{n+nx}{Pow}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{o}{+}\PYG{n+nx}{factor}\PYG{o}{*}\PYG{n+nx}{elapsedDays}\PYG{o}{/}\PYG{n+nx}{stability}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{decayFactor}\PYG{p}{)}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{k+kd}{func}\PYG{+w}{ }\PYG{n+nx}{initialDifficulty}\PYG{p}{(}\PYG{n+nx}{rating}\PYG{+w}{ }\PYG{k+kt}{int}\PYG{p}{)}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nx}{clampD}\PYG{p}{(}\PYG{l+m+mf}{4.072}\PYG{+w}{ }\PYG{o}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+m+mf}{0.92}\PYG{o}{*}\PYG{n+nb}{float64}\PYG{p}{(}\PYG{n+nx}{rating}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{))}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{k+kd}{func}\PYG{+w}{ }\PYG{n+nx}{nextDifficulty}\PYG{p}{(}\PYG{n+nx}{d}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{rating}\PYG{+w}{ }\PYG{k+kt}{int}\PYG{p}{)}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nx}{clampD}\PYG{p}{(}\PYG{n+nx}{d}\PYG{+w}{ }\PYG{o}{+}\PYG{+w}{ }\PYG{p}{(}\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{0.206}\PYG{o}{*}\PYG{n+nb}{float64}\PYG{p}{(}\PYG{n+nx}{rating}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{3}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+m+mf}{0.1}\PYG{o}{*}\PYG{p}{(}\PYG{n+nx}{d}\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{4.072}\PYG{p}{)))}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{k+kd}{func}\PYG{+w}{ }\PYG{n+nx}{clampD}\PYG{p}{(}\PYG{n+nx}{d}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{p}{)}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{d}\PYG{+w}{ }\PYG{p}{\PYGZlt{}}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{+w}{  }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{k}{return}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{d}\PYG{+w}{ }\PYG{p}{\PYGZgt{}}\PYG{+w}{ }\PYG{l+m+mi}{10}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{k}{return}\PYG{+w}{ }\PYG{l+m+mi}{10}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nx}{d}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{c+c1}{// nextStability вычисляет S\PYGZsq{} для оценок Hard/Good/Easy в состоянии Review.}
+\PYG{k+kd}{func}\PYG{+w}{ }\PYG{n+nx}{nextStability}\PYG{p}{(}\PYG{n+nx}{s}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{d}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{r}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{rating}\PYG{+w}{ }\PYG{k+kt}{int}\PYG{p}{)}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n+nx}{w}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{stabilityW}\PYG{p}{[}\PYG{n+nx}{rating}\PYG{p}{]}
+\PYG{+w}{    }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{w}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{w}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mf}{1.0}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nx}{s}\PYG{+w}{ }\PYG{o}{*}\PYG{+w}{ }\PYG{p}{(}\PYG{n+nx}{math}\PYG{p}{.}\PYG{n+nx}{Exp}\PYG{p}{(}\PYG{l+m+mf}{0.9}\PYG{o}{*}\PYG{n+nx}{math}\PYG{p}{.}\PYG{n+nx}{Log}\PYG{p}{(}\PYG{n+nx}{w}\PYG{p}{))}\PYG{o}{*}\PYG{p}{(}\PYG{l+m+mi}{11}\PYG{o}{\PYGZhy{}}\PYG{n+nx}{d}\PYG{p}{)}\PYG{o}{*}\PYG{n+nx}{math}\PYG{p}{.}\PYG{n+nx}{Pow}\PYG{p}{(}\PYG{n+nx}{s}\PYG{p}{,}\PYG{+w}{ }\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{0.228}\PYG{p}{)}\PYG{o}{*}
+\PYG{+w}{        }\PYG{p}{(}\PYG{n+nx}{math}\PYG{p}{.}\PYG{n+nx}{Exp}\PYG{p}{(}\PYG{l+m+mf}{0.072}\PYG{o}{*}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{o}{\PYGZhy{}}\PYG{n+nx}{r}\PYG{p}{))}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{+}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{)}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{c+c1}{// nextInterval вычисляет интервал в днях при целевом удержании rTarget=0.9.}
+\PYG{k+kd}{func}\PYG{+w}{ }\PYG{n+nx}{nextInterval}\PYG{p}{(}\PYG{n+nx}{stability}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{p}{)}\PYG{+w}{ }\PYG{k+kt}{int}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n+nx}{days}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{math}\PYG{p}{.}\PYG{n+nx}{Floor}\PYG{p}{(}\PYG{n+nx}{stability}\PYG{+w}{ }\PYG{o}{/}\PYG{+w}{ }\PYG{n+nx}{factor}\PYG{+w}{ }\PYG{o}{*}\PYG{+w}{ }\PYG{p}{(}\PYG{n+nx}{math}\PYG{p}{.}\PYG{n+nx}{Pow}\PYG{p}{(}\PYG{n+nx}{rTarget}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{o}{/}\PYG{n+nx}{decayFactor}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{\PYGZhy{}}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{))}
+\PYG{+w}{    }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{days}\PYG{+w}{ }\PYG{p}{\PYGZlt{}}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{days}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nb}{int}\PYG{p}{(}\PYG{n+nx}{days}\PYG{p}{)}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{c+c1}{// Schedule вычисляет новые параметры карточки после оценки пользователя.}
+\PYG{k+kd}{func}\PYG{+w}{ }\PYG{n+nx}{Schedule}\PYG{p}{(}\PYG{n+nx}{state}\PYG{+w}{ }\PYG{n+nx}{CardState}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{rating}\PYG{+w}{ }\PYG{k+kt}{int}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{lastReview}\PYG{+w}{ }\PYG{n+nx}{time}\PYG{p}{.}\PYG{n+nx}{Time}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{now}\PYG{+w}{ }\PYG{n+nx}{time}\PYG{p}{.}\PYG{n+nx}{Time}\PYG{p}{)}\PYG{+w}{ }\PYG{n+nx}{ReviewResult}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k+kd}{var}\PYG{+w}{ }\PYG{n+nx}{res}\PYG{+w}{ }\PYG{n+nx}{ReviewResult}
+\PYG{+w}{    }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Reps}\PYG{+w}{   }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{state}\PYG{p}{.}\PYG{n+nx}{Reps}
+\PYG{+w}{    }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Lapses}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{state}\PYG{p}{.}\PYG{n+nx}{Lapses}
+
+\PYG{+w}{    }\PYG{k}{switch}\PYG{+w}{ }\PYG{n+nx}{state}\PYG{p}{.}\PYG{n+nx}{State}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{case}\PYG{+w}{ }\PYG{n+nx}{StateNew}\PYG{p}{:}
+\PYG{+w}{        }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Stability}\PYG{+w}{  }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{initStability}\PYG{p}{[}\PYG{n+nx}{rating}\PYG{p}{]}
+\PYG{+w}{        }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Difficulty}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{initialDifficulty}\PYG{p}{(}\PYG{n+nx}{rating}\PYG{p}{)}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{rating}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{n+nx}{RatingAgain}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NewState}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{StateLearning}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NextDue}\PYG{+w}{  }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{now}\PYG{p}{.}\PYG{n+nx}{Add}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{+w}{ }\PYG{o}{*}\PYG{+w}{ }\PYG{n+nx}{time}\PYG{p}{.}\PYG{n+nx}{Minute}\PYG{p}{)}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}\PYG{+w}{ }\PYG{k}{else}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NewState}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{StateReview}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NextDue}\PYG{+w}{  }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{now}\PYG{p}{.}\PYG{n+nx}{AddDate}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{nextInterval}\PYG{p}{(}\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Stability}\PYG{p}{))}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{        }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Reps}\PYG{o}{++}
+
+\PYG{+w}{    }\PYG{k}{case}\PYG{+w}{ }\PYG{n+nx}{StateLearning}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{StateRelearning}\PYG{p}{:}
+\PYG{+w}{        }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Difficulty}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{state}\PYG{p}{.}\PYG{n+nx}{Difficulty}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Difficulty}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Difficulty}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{initialDifficulty}\PYG{p}{(}\PYG{n+nx}{rating}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{        }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Stability}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{initStability}\PYG{p}{[}\PYG{n+nx}{rating}\PYG{p}{]}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{rating}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{n+nx}{RatingAgain}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NewState}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{state}\PYG{p}{.}\PYG{n+nx}{State}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NextDue}\PYG{+w}{  }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{now}\PYG{p}{.}\PYG{n+nx}{Add}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{+w}{ }\PYG{o}{*}\PYG{+w}{ }\PYG{n+nx}{time}\PYG{p}{.}\PYG{n+nx}{Minute}\PYG{p}{)}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}\PYG{+w}{ }\PYG{k}{else}\PYG{+w}{ }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{rating}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{n+nx}{RatingHard}\PYG{+w}{ }\PYG{o}{||}\PYG{+w}{ }\PYG{n+nx}{rating}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{n+nx}{RatingGood}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NewState}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{StateReview}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NextDue}\PYG{+w}{  }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{now}\PYG{p}{.}\PYG{n+nx}{AddDate}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{nextInterval}\PYG{p}{(}\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Stability}\PYG{p}{))}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}\PYG{+w}{ }\PYG{k}{else}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NewState}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{StateReview}
+\PYG{+w}{            }\PYG{n+nx}{days}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{nextInterval}\PYG{p}{(}\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Stability}\PYG{p}{)}
+\PYG{+w}{            }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{days}\PYG{+w}{ }\PYG{p}{\PYGZlt{}}\PYG{+w}{ }\PYG{l+m+mi}{4}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{days}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{4}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NextDue}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{now}\PYG{p}{.}\PYG{n+nx}{AddDate}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{days}\PYG{p}{)}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{        }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Reps}\PYG{o}{++}
+
+\PYG{+w}{    }\PYG{k}{case}\PYG{+w}{ }\PYG{n+nx}{StateReview}\PYG{p}{:}
+\PYG{+w}{        }\PYG{n+nx}{elapsed}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{now}\PYG{p}{.}\PYG{n+nx}{Sub}\PYG{p}{(}\PYG{n+nx}{lastReview}\PYG{p}{).}\PYG{n+nx}{Hours}\PYG{p}{()}\PYG{+w}{ }\PYG{o}{/}\PYG{+w}{ }\PYG{l+m+mi}{24}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{elapsed}\PYG{+w}{ }\PYG{p}{\PYGZlt{}}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n+nx}{elapsed}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{        }\PYG{n+nx}{r}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{Retrievability}\PYG{p}{(}\PYG{n+nx}{elapsed}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{state}\PYG{p}{.}\PYG{n+nx}{Stability}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Difficulty}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{nextDifficulty}\PYG{p}{(}\PYG{n+nx}{state}\PYG{p}{.}\PYG{n+nx}{Difficulty}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{rating}\PYG{p}{)}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{rating}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{n+nx}{RatingAgain}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NewState}\PYG{+w}{  }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{StateRelearning}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Stability}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{initStability}\PYG{p}{[}\PYG{n+nx}{RatingAgain}\PYG{p}{]}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Lapses}\PYG{o}{++}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NextDue}\PYG{+w}{   }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{now}\PYG{p}{.}\PYG{n+nx}{Add}\PYG{p}{(}\PYG{l+m+mi}{10}\PYG{+w}{ }\PYG{o}{*}\PYG{+w}{ }\PYG{n+nx}{time}\PYG{p}{.}\PYG{n+nx}{Minute}\PYG{p}{)}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}\PYG{+w}{ }\PYG{k}{else}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NewState}\PYG{+w}{  }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{StateReview}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Stability}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{nextStability}\PYG{p}{(}\PYG{n+nx}{state}\PYG{p}{.}\PYG{n+nx}{Stability}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{state}\PYG{p}{.}\PYG{n+nx}{Difficulty}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{r}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{rating}\PYG{p}{)}
+\PYG{+w}{            }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{NextDue}\PYG{+w}{   }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{now}\PYG{p}{.}\PYG{n+nx}{AddDate}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{nextInterval}\PYG{p}{(}\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Stability}\PYG{p}{))}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{        }\PYG{n+nx}{res}\PYG{p}{.}\PYG{n+nx}{Reps}\PYG{o}{++}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nx}{res}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

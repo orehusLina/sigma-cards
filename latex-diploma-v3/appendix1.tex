@@ -1,0 +1,69 @@
+\section{home\_screen.dart (главный экран)}
+\label{appendix:homescreen}
+
+\begin{minted}[fontsize=\small, breaklines, linenos]{csharp}    
+class HomeScreen extends StatelessWidget {
+    final UserData userData;
+    final VoidCallback onCreateDeck;
+    final Function(Deck) onStudyDeck;
+    final VoidCallback onQuickStudy;
+    final Function(String) onDeleteDeck;
+    final VoidCallback onAIImport;
+    final VoidCallback onToggleTheme;
+    final VoidCallback onLogout;
+
+    const HomeScreen({
+    super.key,
+    required this.userData,
+    required this.onCreateDeck,
+    required this.onStudyDeck,
+    required this.onQuickStudy,
+    required this.onDeleteDeck,
+    required this.onAIImport,
+    required this.onToggleTheme,
+    required this.onLogout,
+    });
+
+    @override
+    Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Scaffold(
+        backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+        body: SafeArea(
+        child: SingleChildScrollView(
+            child: Column(
+            children: [
+                HeaderSection(
+                userData: userData,
+                isDark: isDark,
+                onToggleTheme: onToggleTheme,
+                onLogout: onLogout,
+                ),
+                QuickStudyButton(
+                userData: userData,
+                isDark: isDark,
+                onQuickStudy: onQuickStudy,
+                ),
+                QuickActionsSection(
+                isDark: isDark,
+                onCreateDeck: onCreateDeck,
+                onAIImport: onAIImport,
+                ),
+                const SizedBox(height: 24),
+                DecksSection(
+                userData: userData,
+                isDark: isDark,
+                onCreateDeck: onCreateDeck,
+                onStudyDeck: onStudyDeck,
+                onDeleteDeck: onDeleteDeck,
+                ),
+                const SizedBox(height: 24),
+            ],
+            ),
+        ),
+        ),
+    );
+    }
+}
+\end{minted}

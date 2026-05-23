@@ -1,0 +1,7 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{n+nx}{db}\PYG{p}{.}\PYG{n+nx}{Where}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}deck\PYGZus{}id = ?\PYGZdq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{deckID}\PYG{p}{).}
+\PYG{+w}{    }\PYG{n+nx}{Order}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}created\PYGZus{}at DESC\PYGZdq{}}\PYG{p}{).}
+\PYG{+w}{    }\PYG{n+nx}{Limit}\PYG{p}{(}\PYG{n+nx}{limit}\PYG{p}{).}
+\PYG{+w}{    }\PYG{n+nx}{Offset}\PYG{p}{(}\PYG{n+nx}{offset}\PYG{p}{).}
+\PYG{+w}{    }\PYG{n+nx}{Find}\PYG{p}{(}\PYG{o}{\PYGZam{}}\PYG{n+nx}{cards}\PYG{p}{)}
+\end{Verbatim}

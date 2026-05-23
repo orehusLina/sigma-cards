@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package sigmacards.cards.v1;
+
+// Flutter → Go backend → ML service.
+// Flutter connects to the Go gRPC server (port 50052); the Go server
+// authenticates the JWT from metadata and proxies to the ML service.
+service CardGenerationService {
+  rpc GenerateCards (GenerateCardsRequest) returns (stream GenerateCardsStreamResponse);
+}
+
+message GenerateCardsRequest {
+  string text     = 1;
+  uint32 count    = 2;
+  string deck_id  = 3;
+}
+
+message TextBlock {
+  string type = 1;
+  string id = 2;
+  string content = 3;
+}
+
+message CardContent {
+  repeated TextBlock front = 1;
+  repeated TextBlock back = 2;
+}
+
+message GeneratedCard {
+  CardContent content = 1;
+}
+
+message StatusMessage {
+  string message = 1;
+}
+
+message GenerationIdMessage {
+  string generation_id = 1;
+}
+
+message CompletedMessage {
+  bool stopped_by_user = 1;
+}
+
+message ErrorMessage {
+  string message = 1;
+}
+
+// Exactly one field is set per message (flat layout — matches JSON wire format).
+message GenerateCardsStreamResponse {
+  StatusMessage       status        = 1;
+  GenerationIdMessage generation_id = 2;
+  GeneratedCard       card          = 3;
+  CompletedMessage    completed     = 4;
+  ErrorMessage        error         = 5;
+}

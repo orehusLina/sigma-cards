@@ -1,0 +1,58 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{idempotencyTTL}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{l+m+mi}{24}\PYG{+w}{ }\PYG{o}{*}\PYG{+w}{ }\PYG{n+nx}{time}\PYG{p}{.}\PYG{n+nx}{Hour}
+
+\PYG{k+kd}{func}\PYG{+w}{ }\PYG{n+nx}{Idempotency}\PYG{p}{(}\PYG{n+nx}{rdb}\PYG{+w}{ }\PYG{o}{*}\PYG{n+nx}{redis}\PYG{p}{.}\PYG{n+nx}{Client}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{logger}\PYG{+w}{ }\PYG{o}{*}\PYG{n+nx}{zap}\PYG{p}{.}\PYG{n+nx}{Logger}\PYG{p}{)}\PYG{+w}{ }\PYG{n+nx}{gin}\PYG{p}{.}\PYG{n+nx}{HandlerFunc}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{k+kd}{func}\PYG{p}{(}\PYG{n+nx}{c}\PYG{+w}{ }\PYG{o}{*}\PYG{n+nx}{gin}\PYG{p}{.}\PYG{n+nx}{Context}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{c+c1}{// Применяется только к POST и PUT.}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Request}\PYG{p}{.}\PYG{n+nx}{Method}\PYG{+w}{ }\PYG{o}{!=}\PYG{+w}{ }\PYG{n+nx}{http}\PYG{p}{.}\PYG{n+nx}{MethodPost}\PYG{+w}{ }\PYG{o}{\PYGZam{}\PYGZam{}}
+\PYG{+w}{            }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Request}\PYG{p}{.}\PYG{n+nx}{Method}\PYG{+w}{ }\PYG{o}{!=}\PYG{+w}{ }\PYG{n+nx}{http}\PYG{p}{.}\PYG{n+nx}{MethodPut}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Next}\PYG{p}{()}
+\PYG{+w}{            }\PYG{k}{return}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{        }\PYG{n+nx}{key}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{GetHeader}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}Idempotency\PYGZhy{}Key\PYGZdq{}}\PYG{p}{)}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{key}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}\PYGZdq{}}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Next}\PYG{p}{()}
+\PYG{+w}{            }\PYG{k}{return}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{        }\PYG{c+c1}{// Ключ включает пользователя, метод и маршрут,}
+\PYG{+w}{        }\PYG{c+c1}{// чтобы предотвратить коллизии между разными операциями.}
+\PYG{+w}{        }\PYG{n+nx}{userIDVal}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{\PYGZus{}}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Get}\PYG{p}{(}\PYG{n+nx}{UserIDKey}\PYG{p}{)}
+\PYG{+w}{        }\PYG{n+nx}{redisKey}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{fmt}\PYG{p}{.}\PYG{n+nx}{Sprintf}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}idempotency:\PYGZpc{}v:\PYGZpc{}s:\PYGZpc{}s:\PYGZpc{}s\PYGZdq{}}\PYG{p}{,}
+\PYG{+w}{            }\PYG{n+nx}{userIDVal}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Request}\PYG{p}{.}\PYG{n+nx}{Method}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{FullPath}\PYG{p}{(),}\PYG{+w}{ }\PYG{n+nx}{key}\PYG{p}{)}
+
+\PYG{+w}{        }\PYG{n+nx}{ctx}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{context}\PYG{p}{.}\PYG{n+nx}{Background}\PYG{p}{()}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{cached}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{err}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{rdb}\PYG{p}{.}\PYG{n+nx}{Get}\PYG{p}{(}\PYG{n+nx}{ctx}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{redisKey}\PYG{p}{).}\PYG{n+nx}{Result}\PYG{p}{();}\PYG{+w}{ }\PYG{n+nx}{err}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{k+kc}{nil}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{k+kd}{var}\PYG{+w}{ }\PYG{n+nx}{resp}\PYG{+w}{ }\PYG{n+nx}{idempotencyCachedResponse}
+\PYG{+w}{            }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{jsonErr}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{json}\PYG{p}{.}\PYG{n+nx}{Unmarshal}\PYG{p}{([]}\PYG{n+nb}{byte}\PYG{p}{(}\PYG{n+nx}{cached}\PYG{p}{),}\PYG{+w}{ }\PYG{o}{\PYGZam{}}\PYG{n+nx}{resp}\PYG{p}{);}\PYG{+w}{ }\PYG{n+nx}{jsonErr}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{k+kc}{nil}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{                }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{JSON}\PYG{p}{(}\PYG{n+nx}{resp}\PYG{p}{.}\PYG{n+nx}{Status}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{resp}\PYG{p}{.}\PYG{n+nx}{Body}\PYG{p}{)}
+\PYG{+w}{                }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Abort}\PYG{p}{()}
+\PYG{+w}{                }\PYG{k}{return}
+\PYG{+w}{            }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{        }\PYG{n+nx}{blw}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{o}{\PYGZam{}}\PYG{n+nx}{responseBodyWriter}\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{body}\PYG{p}{:}\PYG{+w}{           }\PYG{n+nx}{bytes}\PYG{p}{.}\PYG{n+nx}{NewBufferString}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}\PYGZdq{}}\PYG{p}{),}
+\PYG{+w}{            }\PYG{n+nx}{ResponseWriter}\PYG{p}{:}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Writer}\PYG{p}{,}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{        }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Writer}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{blw}
+\PYG{+w}{        }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Next}\PYG{p}{()}
+
+\PYG{+w}{        }\PYG{n+nx}{status}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{c}\PYG{p}{.}\PYG{n+nx}{Writer}\PYG{p}{.}\PYG{n+nx}{Status}\PYG{p}{()}
+\PYG{+w}{        }\PYG{k+kd}{var}\PYG{+w}{ }\PYG{n+nx}{body}\PYG{+w}{ }\PYG{k+kd}{interface}\PYG{p}{\PYGZob{}\PYGZcb{}}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{jsonErr}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{json}\PYG{p}{.}\PYG{n+nx}{Unmarshal}\PYG{p}{(}\PYG{n+nx}{blw}\PYG{p}{.}\PYG{n+nx}{body}\PYG{p}{.}\PYG{n+nx}{Bytes}\PYG{p}{(),}\PYG{+w}{ }\PYG{o}{\PYGZam{}}\PYG{n+nx}{body}\PYG{p}{);}\PYG{+w}{ }\PYG{n+nx}{jsonErr}\PYG{+w}{ }\PYG{o}{!=}\PYG{+w}{ }\PYG{k+kc}{nil}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{body}\PYG{+w}{ }\PYG{p}{=}\PYG{+w}{ }\PYG{n+nx}{blw}\PYG{p}{.}\PYG{n+nx}{body}\PYG{p}{.}\PYG{n+nx}{String}\PYG{p}{()}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{        }\PYG{n+nx}{respToCache}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{idempotencyCachedResponse}\PYG{p}{\PYGZob{}}\PYG{n+nx}{Status}\PYG{p}{:}\PYG{+w}{ }\PYG{n+nx}{status}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{Body}\PYG{p}{:}\PYG{+w}{ }\PYG{n+nx}{body}\PYG{p}{\PYGZcb{}}
+\PYG{+w}{        }\PYG{n+nx}{data}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{err}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{json}\PYG{p}{.}\PYG{n+nx}{Marshal}\PYG{p}{(}\PYG{n+nx}{respToCache}\PYG{p}{)}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{err}\PYG{+w}{ }\PYG{o}{!=}\PYG{+w}{ }\PYG{k+kc}{nil}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{logger}\PYG{p}{.}\PYG{n+nx}{Warn}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}idempotency: marshal failed\PYGZdq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{zap}\PYG{p}{.}\PYG{n+nx}{Error}\PYG{p}{(}\PYG{n+nx}{err}\PYG{p}{))}
+\PYG{+w}{            }\PYG{k}{return}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{        }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{err}\PYG{+w}{ }\PYG{o}{:=}\PYG{+w}{ }\PYG{n+nx}{rdb}\PYG{p}{.}\PYG{n+nx}{Set}\PYG{p}{(}\PYG{n+nx}{ctx}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{redisKey}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{data}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{idempotencyTTL}\PYG{p}{).}\PYG{n+nx}{Err}\PYG{p}{();}\PYG{+w}{ }\PYG{n+nx}{err}\PYG{+w}{ }\PYG{o}{!=}\PYG{+w}{ }\PYG{k+kc}{nil}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n+nx}{logger}\PYG{p}{.}\PYG{n+nx}{Warn}\PYG{p}{(}\PYG{l+s}{\PYGZdq{}idempotency: cache write failed\PYGZdq{}}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{zap}\PYG{p}{.}\PYG{n+nx}{Error}\PYG{p}{(}\PYG{n+nx}{err}\PYG{p}{))}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

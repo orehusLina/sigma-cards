@@ -1,0 +1,31 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{using}\PYG{+w}{ }\PYG{n+nn}{Microsoft.AspNetCore.Mvc}\PYG{p}{;}
+\PYG{k}{using}\PYG{+w}{ }\PYG{n+nn}{CurrencyExchangeApi.ApplicationLogic}\PYG{p}{;}
+\PYG{k}{namespace}\PYG{+w}{ }\PYG{n+nn}{CurrencyExchangeApi.ApiEndpoints}
+\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n+na}{[ApiController]}
+\PYG{+w}{    }\PYG{n+na}{[Route(\PYGZdq{}api/rates\PYGZdq{})]}
+\PYG{+w}{    }\PYG{k}{public}\PYG{+w}{ }\PYG{k}{class}\PYG{+w}{ }\PYG{n+nc}{RateController}\PYG{+w}{ }\PYG{p}{:}\PYG{+w}{ }\PYG{n}{ControllerBase}
+\PYG{+w}{    }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{k}{private}\PYG{+w}{ }\PYG{k}{readonly}\PYG{+w}{ }\PYG{n}{ExternalRateProvider}\PYG{+w}{ }\PYG{n}{\PYGZus{}externalRateProvider}\PYG{p}{;}
+\PYG{+w}{        }\PYG{k}{public}\PYG{+w}{ }\PYG{n+nf}{RateController}\PYG{p}{(}\PYG{n}{ExternalRateProvider}\PYG{+w}{ }\PYG{n}{externalRateProvider}\PYG{p}{)}
+\PYG{+w}{        }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n}{\PYGZus{}externalRateProvider}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{externalRateProvider}\PYG{p}{;}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{        }\PYG{n+na}{[HttpGet]}
+\PYG{+w}{        }\PYG{k}{public}\PYG{+w}{ }\PYG{k}{async}\PYG{+w}{ }\PYG{n}{Task}\PYG{o}{\PYGZlt{}}\PYG{n}{IActionResult}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{n}{GetAll}\PYG{p}{([}\PYG{n}{FromQuery}\PYG{p}{]}\PYG{+w}{ }\PYG{k+kt}{string?}\PYG{+w}{ }\PYG{n}{baseCurrency}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{null}\PYG{p}{,}\PYG{+w}{ }\PYG{p}{[}\PYG{n}{FromQuery}\PYG{p}{]}\PYG{+w}{ }\PYG{k+kt}{string?}\PYG{+w}{ }\PYG{n}{symbols}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{null}\PYG{p}{)}
+\PYG{+w}{        }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{k+kt}{var}\PYG{+w}{ }\PYG{n}{result}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{await}\PYG{+w}{ }\PYG{n}{\PYGZus{}externalRateProvider}\PYG{p}{.}\PYG{n}{GetLatestRatesAsync}\PYG{p}{(}\PYG{n}{baseCurrency}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{symbols}\PYG{p}{);}
+\PYG{+w}{            }\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{result}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{k}{null}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{return}\PYG{+w}{ }\PYG{n}{StatusCode}\PYG{p}{(}\PYG{l+m}{502}\PYG{p}{,}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}CurrencyFreaks API error\PYGZdq{}}\PYG{p}{);}
+\PYG{+w}{            }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nf}{Ok}\PYG{p}{(}\PYG{k}{new}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n}{date}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{result}\PYG{p}{.}\PYG{n}{date}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{baseCurrency}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{result}\PYG{p}{.}\PYG{n}{@base}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{rates}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{result}\PYG{p}{.}\PYG{n}{rates}\PYG{+w}{ }\PYG{p}{\PYGZcb{});}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{        }\PYG{n+na}{[HttpGet(\PYGZdq{}historical\PYGZdq{})]}
+\PYG{+w}{        }\PYG{k}{public}\PYG{+w}{ }\PYG{k}{async}\PYG{+w}{ }\PYG{n}{Task}\PYG{o}{\PYGZlt{}}\PYG{n}{IActionResult}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{n}{GetHistorical}\PYG{p}{([}\PYG{n}{FromQuery}\PYG{p}{]}\PYG{+w}{ }\PYG{k+kt}{string}\PYG{+w}{ }\PYG{n}{date}\PYG{p}{,}\PYG{+w}{ }\PYG{p}{[}\PYG{n}{FromQuery}\PYG{p}{]}\PYG{+w}{ }\PYG{k+kt}{string?}\PYG{+w}{ }\PYG{n}{baseCurrency}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{null}\PYG{p}{,}\PYG{+w}{ }\PYG{p}{[}\PYG{n}{FromQuery}\PYG{p}{]}\PYG{+w}{ }\PYG{k+kt}{string?}\PYG{+w}{ }\PYG{n}{symbols}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{null}\PYG{p}{)}
+\PYG{+w}{        }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{k+kt}{var}\PYG{+w}{ }\PYG{n}{result}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{await}\PYG{+w}{ }\PYG{n}{\PYGZus{}externalRateProvider}\PYG{p}{.}\PYG{n}{GetHistoricalRatesAsync}\PYG{p}{(}\PYG{n}{date}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{baseCurrency}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{symbols}\PYG{p}{);}
+\PYG{+w}{            }\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{result}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{k}{null}\PYG{p}{)}\PYG{+w}{ }\PYG{k}{return}\PYG{+w}{ }\PYG{n}{StatusCode}\PYG{p}{(}\PYG{l+m}{502}\PYG{p}{,}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}CurrencyFreaks API error\PYGZdq{}}\PYG{p}{);}
+\PYG{+w}{            }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nf}{Ok}\PYG{p}{(}\PYG{k}{new}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{n}{date}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{result}\PYG{p}{.}\PYG{n}{date}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{baseCurrency}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{result}\PYG{p}{.}\PYG{n}{@base}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{rates}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{result}\PYG{p}{.}\PYG{n}{rates}\PYG{+w}{ }\PYG{p}{\PYGZcb{});}
+\PYG{p}{\PYGZcb{}\PYGZcb{}\PYGZcb{}}
+\end{Verbatim}

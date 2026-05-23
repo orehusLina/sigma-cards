@@ -1,0 +1,5 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{public}\PYG{+w}{ }\PYG{n}{Task}\PYG{o}{\PYGZlt{}}\PYG{n}{IEnumerable}\PYG{o}{\PYGZlt{}}\PYG{n}{RateHistory}\PYG{o}{\PYGZgt{}\PYGZgt{}}\PYG{+w}{ }\PYG{n}{GetHistoryAsync}\PYG{p}{(}\PYG{k+kt}{string}\PYG{+w}{ }\PYG{n}{currency}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{Period}\PYG{+w}{ }\PYG{n}{period}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k}{return}\PYG{+w}{ }\PYG{n}{\PYGZus{}historyRepo}\PYG{p}{.}\PYG{n}{GetHistory}\PYG{p}{(}\PYG{n}{currency}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{period}\PYG{p}{);}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

@@ -1,0 +1,66 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{class}\PYG{+w}{ }\PYG{n+nc}{HomeScreen}\PYG{+w}{ }\PYG{n}{extends}\PYG{+w}{ }\PYG{n}{StatelessWidget}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n}{final}\PYG{+w}{ }\PYG{n}{UserData}\PYG{+w}{ }\PYG{n}{userData}\PYG{p}{;}
+\PYG{+w}{    }\PYG{n}{final}\PYG{+w}{ }\PYG{n}{VoidCallback}\PYG{+w}{ }\PYG{n}{onCreateDeck}\PYG{p}{;}
+\PYG{+w}{    }\PYG{n}{final}\PYG{+w}{ }\PYG{n+nf}{Function}\PYG{p}{(}\PYG{n}{Deck}\PYG{p}{)}\PYG{+w}{ }\PYG{n}{onStudyDeck}\PYG{p}{;}
+\PYG{+w}{    }\PYG{n}{final}\PYG{+w}{ }\PYG{n}{VoidCallback}\PYG{+w}{ }\PYG{n}{onQuickStudy}\PYG{p}{;}
+\PYG{+w}{    }\PYG{n}{final}\PYG{+w}{ }\PYG{n+nf}{Function}\PYG{p}{(}\PYG{n}{String}\PYG{p}{)}\PYG{+w}{ }\PYG{n}{onDeleteDeck}\PYG{p}{;}
+\PYG{+w}{    }\PYG{n}{final}\PYG{+w}{ }\PYG{n}{VoidCallback}\PYG{+w}{ }\PYG{n}{onAIImport}\PYG{p}{;}
+\PYG{+w}{    }\PYG{n}{final}\PYG{+w}{ }\PYG{n}{VoidCallback}\PYG{+w}{ }\PYG{n}{onToggleTheme}\PYG{p}{;}
+\PYG{+w}{    }\PYG{n}{final}\PYG{+w}{ }\PYG{n}{VoidCallback}\PYG{+w}{ }\PYG{n}{onLogout}\PYG{p}{;}
+
+\PYG{+w}{    }\PYG{k}{const}\PYG{+w}{ }\PYG{n+nf}{HomeScreen}\PYG{p}{(\PYGZob{}}
+\PYG{+w}{    }\PYG{n}{super}\PYG{p}{.}\PYG{n}{key}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{required}\PYG{+w}{ }\PYG{k}{this}\PYG{p}{.}\PYG{n}{userData}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{required}\PYG{+w}{ }\PYG{k}{this}\PYG{p}{.}\PYG{n}{onCreateDeck}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{required}\PYG{+w}{ }\PYG{k}{this}\PYG{p}{.}\PYG{n}{onStudyDeck}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{required}\PYG{+w}{ }\PYG{k}{this}\PYG{p}{.}\PYG{n}{onQuickStudy}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{required}\PYG{+w}{ }\PYG{k}{this}\PYG{p}{.}\PYG{n}{onDeleteDeck}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{required}\PYG{+w}{ }\PYG{k}{this}\PYG{p}{.}\PYG{n}{onAIImport}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{required}\PYG{+w}{ }\PYG{k}{this}\PYG{p}{.}\PYG{n}{onToggleTheme}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{required}\PYG{+w}{ }\PYG{k}{this}\PYG{p}{.}\PYG{n}{onLogout}\PYG{p}{,}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{});}
+
+\PYG{+w}{    }\PYG{n}{@override}
+\PYG{+w}{    }\PYG{n}{Widget}\PYG{+w}{ }\PYG{n+nf}{build}\PYG{p}{(}\PYG{n}{BuildContext}\PYG{+w}{ }\PYG{n}{context}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n}{final}\PYG{+w}{ }\PYG{n}{isDark}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{Theme}\PYG{p}{.}\PYG{n}{of}\PYG{p}{(}\PYG{n}{context}\PYG{p}{).}\PYG{n}{brightness}\PYG{+w}{ }\PYG{o}{==}\PYG{+w}{ }\PYG{n}{Brightness}\PYG{p}{.}\PYG{n}{dark}\PYG{p}{;}
+
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nf}{Scaffold}\PYG{p}{(}
+\PYG{+w}{        }\PYG{n}{backgroundColor}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{isDark}\PYG{+w}{ }\PYG{o}{?}\PYG{+w}{ }\PYG{n}{AppColors}\PYG{p}{.}\PYG{n}{darkBackground}\PYG{+w}{ }\PYG{p}{:}\PYG{+w}{ }\PYG{n}{AppColors}\PYG{p}{.}\PYG{n}{lightBackground}\PYG{p}{,}
+\PYG{+w}{        }\PYG{n}{body}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{SafeArea}\PYG{p}{(}
+\PYG{+w}{        }\PYG{n}{child}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{SingleChildScrollView}\PYG{p}{(}
+\PYG{+w}{            }\PYG{n}{child}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{Column}\PYG{p}{(}
+\PYG{+w}{            }\PYG{n}{children}\PYG{p}{:}\PYG{+w}{ }\PYG{p}{[}
+\PYG{+w}{                }\PYG{n}{HeaderSection}\PYG{p}{(}
+\PYG{+w}{                }\PYG{n}{userData}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{userData}\PYG{p}{,}
+\PYG{+w}{                }\PYG{n}{isDark}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{isDark}\PYG{p}{,}
+\PYG{+w}{                }\PYG{n}{onToggleTheme}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{onToggleTheme}\PYG{p}{,}
+\PYG{+w}{                }\PYG{n}{onLogout}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{onLogout}\PYG{p}{,}
+\PYG{+w}{                }\PYG{p}{),}
+\PYG{+w}{                }\PYG{n}{QuickStudyButton}\PYG{p}{(}
+\PYG{+w}{                }\PYG{n}{userData}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{userData}\PYG{p}{,}
+\PYG{+w}{                }\PYG{n}{isDark}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{isDark}\PYG{p}{,}
+\PYG{+w}{                }\PYG{n}{onQuickStudy}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{onQuickStudy}\PYG{p}{,}
+\PYG{+w}{                }\PYG{p}{),}
+\PYG{+w}{                }\PYG{n}{QuickActionsSection}\PYG{p}{(}
+\PYG{+w}{                }\PYG{n}{isDark}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{isDark}\PYG{p}{,}
+\PYG{+w}{                }\PYG{n}{onCreateDeck}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{onCreateDeck}\PYG{p}{,}
+\PYG{+w}{                }\PYG{n}{onAIImport}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{onAIImport}\PYG{p}{,}
+\PYG{+w}{                }\PYG{p}{),}
+\PYG{+w}{                }\PYG{k}{const}\PYG{+w}{ }\PYG{n+nf}{SizedBox}\PYG{p}{(}\PYG{n}{height}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m}{24}\PYG{p}{),}
+\PYG{+w}{                }\PYG{n}{DecksSection}\PYG{p}{(}
+\PYG{+w}{                }\PYG{n}{userData}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{userData}\PYG{p}{,}
+\PYG{+w}{                }\PYG{n}{isDark}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{isDark}\PYG{p}{,}
+\PYG{+w}{                }\PYG{n}{onCreateDeck}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{onCreateDeck}\PYG{p}{,}
+\PYG{+w}{                }\PYG{n}{onStudyDeck}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{onStudyDeck}\PYG{p}{,}
+\PYG{+w}{                }\PYG{n}{onDeleteDeck}\PYG{p}{:}\PYG{+w}{ }\PYG{n}{onDeleteDeck}\PYG{p}{,}
+\PYG{+w}{                }\PYG{p}{),}
+\PYG{+w}{                }\PYG{k}{const}\PYG{+w}{ }\PYG{n+nf}{SizedBox}\PYG{p}{(}\PYG{n}{height}\PYG{p}{:}\PYG{+w}{ }\PYG{l+m}{24}\PYG{p}{),}
+\PYG{+w}{            }\PYG{p}{],}
+\PYG{+w}{            }\PYG{p}{),}
+\PYG{+w}{        }\PYG{p}{),}
+\PYG{+w}{        }\PYG{p}{),}
+\PYG{+w}{    }\PYG{p}{);}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

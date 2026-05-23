@@ -1,0 +1,25 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{syntax}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+s}{\PYGZdq{}proto3\PYGZdq{}}\PYG{p}{;}
+\PYG{k+kn}{package}\PYG{+w}{ }\PYG{n+nn}{sigmacards}\PYG{o}{.}\PYG{n}{cards.v1}\PYG{p}{;}
+
+\PYG{k+kd}{service}\PYG{+w}{ }\PYG{n}{CardGenerationService}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{c+c1}{// Клиент отправляет один запрос; сервер стримит карточки по мере генерации.}
+\PYG{+w}{  }\PYG{k}{rpc}\PYG{+w}{ }\PYG{n}{GenerateCards}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{GenerateCardsRequest}\PYG{p}{)}
+\PYG{+w}{      }\PYG{k}{returns}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{stream}\PYG{+w}{ }\PYG{n}{GenerateCardsStreamResponse}\PYG{p}{);}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{k+kd}{message}\PYG{+w}{ }\PYG{n+nc}{GenerateCardsRequest}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k+kt}{string}\PYG{+w}{ }\PYG{n+na}{text}\PYG{+w}{    }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{;}
+\PYG{+w}{  }\PYG{k+kt}{uint32}\PYG{+w}{ }\PYG{n+na}{count}\PYG{+w}{   }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{2}\PYG{p}{;}
+\PYG{+w}{  }\PYG{k+kt}{string}\PYG{+w}{ }\PYG{n+na}{deck\PYGZus{}id}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{3}\PYG{p}{;}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{c+c1}{// Ровно одно поле ненулевое в каждом сообщении.}
+\PYG{k+kd}{message}\PYG{+w}{ }\PYG{n+nc}{GenerateCardsStreamResponse}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{n}{StatusMessage}\PYG{+w}{       }\PYG{n+na}{status}\PYG{+w}{        }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{;}\PYG{+w}{  }\PYG{c+c1}{// прогресс}
+\PYG{+w}{  }\PYG{n}{GenerationIdMessage}\PYG{+w}{ }\PYG{n+na}{generation\PYGZus{}id}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{2}\PYG{p}{;}\PYG{+w}{  }\PYG{c+c1}{// ID задачи}
+\PYG{+w}{  }\PYG{n}{GeneratedCard}\PYG{+w}{       }\PYG{n+na}{card}\PYG{+w}{          }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{3}\PYG{p}{;}\PYG{+w}{  }\PYG{c+c1}{// очередная карточка}
+\PYG{+w}{  }\PYG{n}{CompletedMessage}\PYG{+w}{    }\PYG{n+na}{completed}\PYG{+w}{     }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{4}\PYG{p}{;}\PYG{+w}{  }\PYG{c+c1}{// успешное завершение}
+\PYG{+w}{  }\PYG{n}{ErrorMessage}\PYG{+w}{        }\PYG{n+na}{error}\PYG{+w}{         }\PYG{o}{=}\PYG{+w}{ }\PYG{l+m+mi}{5}\PYG{p}{;}\PYG{+w}{  }\PYG{c+c1}{// ошибка}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

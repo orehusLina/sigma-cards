@@ -1,0 +1,7 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kd}{func}\PYG{+w}{ }\PYG{n+nx}{Retrievability}\PYG{p}{(}\PYG{n+nx}{elapsedDays}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{stability}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{p}{)}\PYG{+w}{ }\PYG{k+kt}{float64}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{if}\PYG{+w}{ }\PYG{n+nx}{stability}\PYG{+w}{ }\PYG{o}{\PYGZlt{}=}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{k}{return}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{+w}{ }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nx}{math}\PYG{p}{.}\PYG{n+nx}{Pow}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{o}{+}\PYG{n+nx}{factor}\PYG{o}{*}\PYG{n+nx}{elapsedDays}\PYG{o}{/}\PYG{n+nx}{stability}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{decayFactor}\PYG{p}{)}
+\PYG{+w}{    }\PYG{c+c1}{// factor = 19/81, decayFactor = \PYGZhy{}0.5}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

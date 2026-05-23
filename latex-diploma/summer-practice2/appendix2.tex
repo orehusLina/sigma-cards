@@ -1,0 +1,35 @@
+\section{ConversionContoller.cs}
+\label{appendix:conversioncontroller}
+
+\begin{minted}[fontsize=\small, breaklines, linenos]{csharp}
+using Microsoft.AspNetCore.Mvc;
+using CurrencyExchangeApi.ApplicationLogic;
+
+namespace CurrencyExchangeApi.ApiEndpoints
+{
+    [ApiController]
+    [Route("api/convert")]
+    public class ConversionController : ControllerBase
+    {
+        private readonly ExternalRateProvider _externalRateProvider;
+        public ConversionController(ExternalRateProvider externalRateProvider)
+        {
+            _externalRateProvider = externalRateProvider;
+        }
+
+        /// <summary>
+        /// Конвертация валют через CurrencyFreaks API
+        /// </summary>
+        /// <param name="from">Из какой валюты</param>
+        /// <param name="to">В какую валюту</param>
+        /// <param name="amount">Сумма</param>
+        [HttpGet]
+        public async Task<IActionResult> Convert([FromQuery] string from, [FromQuery] string to, [FromQuery] decimal amount)
+        {
+            var result = await _externalRateProvider.ConvertAsync(from, to, amount);
+            if (result == null) return StatusCode(502, "CurrencyFreaks API error");
+            return Ok(new { from = result.from, to = result.to, amount = result.givenAmount, converted = result.convertedAmount, rate = result.rate });
+        }
+    }
+}
+\end{minted}

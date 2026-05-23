@@ -1,0 +1,13 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{c+c1}{// input\PYGZus{}directed\PYGZus{}weighted.txt}
+\PYG{n}{A}\PYG{+w}{ }\PYG{n}{B}\PYG{+w}{ }\PYG{l+m+mi}{3}
+\PYG{n}{A}\PYG{+w}{ }\PYG{n}{C}\PYG{+w}{ }\PYG{l+m+mi}{2}
+\PYG{n}{B}\PYG{+w}{ }\PYG{n}{D}\PYG{+w}{ }\PYG{l+m+mi}{5}
+\PYG{n}{C}\PYG{+w}{ }\PYG{n}{E}\PYG{+w}{ }\PYG{l+m+mi}{1}
+\PYG{n}{C}\PYG{+w}{ }\PYG{n}{C}\PYG{+w}{ }\PYG{l+m+mi}{4}
+\PYG{n}{D}\PYG{+w}{ }\PYG{n}{F}\PYG{+w}{ }\PYG{l+m+mi}{8}
+\PYG{n}{E}\PYG{+w}{ }\PYG{n}{G}\PYG{+w}{ }\PYG{l+m+mi}{6}
+\PYG{n}{F}\PYG{+w}{ }\PYG{n}{H}\PYG{+w}{ }\PYG{l+m+mi}{2}
+\PYG{n}{G}\PYG{+w}{ }\PYG{n}{I}\PYG{+w}{ }\PYG{l+m+mi}{7}
+\PYG{n}{I}\PYG{+w}{ }\PYG{n}{I}\PYG{+w}{ }\PYG{l+m+mi}{5}
+\end{Verbatim}

@@ -1,0 +1,6 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kd}{service}\PYG{+w}{ }\PYG{n}{CardGenerationService}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k}{rpc}\PYG{+w}{ }\PYG{n}{GenerateCards}\PYG{p}{(}\PYG{n}{GenerateCardsRequest}\PYG{p}{)}
+\PYG{+w}{      }\PYG{k}{returns}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{stream}\PYG{+w}{ }\PYG{n}{GenerateCardsStreamResponse}\PYG{p}{);}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

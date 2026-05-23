@@ -1,0 +1,5 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{n+nx}{getHistory}\PYG{p}{(}\PYG{n+nx}{code}\PYG{o}{:}\PYG{+w}{ }\PYG{k+kt}{string}\PYG{p}{,}\PYG{+w}{ }\PYG{n+nx}{period}\PYG{o}{:}\PYG{+w}{ }\PYG{k+kt}{string}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k}{return}\PYG{+w}{ }\PYG{k}{this}\PYG{p}{.}\PYG{n+nx}{http}\PYG{p}{.}\PYG{n+nx}{get}\PYG{p}{(}\PYG{l+s+sb}{`/api/history?currency=}\PYG{l+s+si}{\PYGZdl{}\PYGZob{}}\PYG{n+nx}{code}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+sb}{\PYGZam{}period=}\PYG{l+s+si}{\PYGZdl{}\PYGZob{}}\PYG{n+nx}{period}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+sb}{`}\PYG{p}{);}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

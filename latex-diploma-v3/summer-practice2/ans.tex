@@ -1,0 +1,219 @@
+Ответы на задания
+
+
+№ 1. 
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import chunk from 'lodash/chunk';
+
+const numbers = [10, 20, 30, 40, 50];
+const result = chunk(numbers, 2);
+// [[10, 20], [30, 40], [50]]
+\end{minted}
+
+№ 2.
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import chunk from 'lodash/chunk';
+
+const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+const result = chunk(letters, 3);
+// [['a', 'b', 'c'], ['d', 'e', 'f'], ['g']]
+\end{minted}
+
+№ 3. 
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import groupBy from 'lodash/groupBy';
+
+const items = [{ fruit: 'apple' }, { fruit: 'banana' }, { fruit: 'apple' }];
+const result = groupBy(items, 'fruit');
+// { apple: [{ fruit: 'apple' }, { fruit: 'apple' }], banana: [{ fruit: 'banana' }] }
+\end{minted}
+
+№ 4.
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import groupBy from 'lodash/groupBy';
+
+const numbers = [1.1, 2.2, 3.3, 1.4];
+const result = groupBy(numbers, Math.floor);
+// { 1: [1.1, 1.4], 2: [2.2], 3: [3.3] }
+\end{minted}
+
+№ 5. 
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import merge from 'lodash/merge';
+
+const obj1 = { x: { y: 1 } };
+const obj2 = { x: { z: 2 }, a: 3 };
+const result = merge({}, obj1, obj2);
+// { x: { y: 1, z: 2 }, a: 3 }
+\end{minted}
+
+№ 6.
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import merge from 'lodash/merge';
+
+const obj1 = { a: [1, 2] };
+const obj2 = { a: [3, 4], b: [5] };
+const result = merge({}, obj1, obj2);
+// { a: [3, 4], b: [5] }
+\end{minted}
+
+№ 7.
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import cloneDeep from 'lodash/cloneDeep';
+
+const original = { a: { b: { c: 5 } } };
+const copy = cloneDeep(original);
+
+copy.a.b.c = 10;
+console.log(original.a.b.c); // 5
+\end{minted}
+
+№ 8.
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import cloneDeep from 'lodash/cloneDeep';
+
+const original = { x: [1, 2, 3] };
+const copy = cloneDeep(original);
+
+copy.x.push(4);
+console.log(original.x); // [1, 2, 3]
+console.log(copy.x); // [1, 2, 3, 4]
+\end{minted}
+
+
+№ 9.
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import camelCase from 'lodash/camelCase';
+
+const text = 'Convert to camel case';
+const result = camelCase(text);
+// 'convertToCamelCase'
+\end{minted}
+
+№ 10.
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import camelCase from 'lodash/camelCase';
+
+const text = 'this-is-a-test-string';
+const result = camelCase(text);
+// 'thisIsATestString'
+\end{minted}
+
+
+№ 11. 
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import debounce from 'lodash/debounce';
+
+const logClick = debounce(() => console.log('Button clicked!'), 2000);
+
+// Вызовы функции
+logClick();
+logClick();
+logClick();
+// Через 2 секунды: 'Button clicked!'
+\end{minted}
+
+№ 12. 
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import debounce from 'lodash/debounce';
+
+const resizeHandler = debounce(() => {
+    console.log('Window resized!');
+}, 500);
+
+window.addEventListener('resize', resizeHandler);
+\end{minted}
+
+
+№ 13. 
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import map from 'lodash/map';
+
+const prices = [10, 20, 30];
+const formattedPrices = map(prices, price => `$${price}`);
+// ['$10', '$20', '$30']
+\end{minted}
+
+№ 14.
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import map from 'lodash/map';
+
+const items = [{ id: 1 }, { id: 2 }];
+const enrichedItems = map(items, item => ({ ...item, name: 'item' }));
+// [{ id: 1, name: 'item' }, { id: 2, name: 'item' }]
+\end{minted}
+
+№ 15. 
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import find from 'lodash/find';
+
+const users = [{ id: 1 }, { id: 2 }, { id: 3 }];
+const user = find(users, user => user.id === 3);
+// { id: 3 }
+\end{minted}
+
+№ 16.
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import find from 'lodash/find';
+
+const numbers = [10, 15, 20, 25];
+const firstLargeNumber = find(numbers, num => num > 18);
+// 20
+\end{minted}
+
+№ 17. 
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import random from 'lodash/random';
+
+const randomInt = random(5, 15);
+// Например: 7
+\end{minted}
+
+№ 18.
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import random from 'lodash/random';
+
+const randomFloat = random(0, 1, true);
+// Например: 0.453
+\end{minted}
+
+№ 19.
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import { chain } from 'lodash';
+
+const numbers = [5, 10, 15, 20];
+const result = chain(numbers)
+    .filter(num => num > 10)
+    .map(num => num / 2)
+    .value();
+// [7.5, 10]
+\end{minted}
+
+№ 20. 
+
+\begin{minted}[fontsize=\small, breaklines=true, linenos]{js}
+import { chain } from 'lodash';
+
+const text = 'hello world';
+const result = chain(text)
+    .split('')
+    .filter(char => char !== ' ')
+    .join('')
+    .value();
+// 'helloworld'
+\end{minted}
